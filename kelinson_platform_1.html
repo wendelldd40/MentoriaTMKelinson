@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KelinsOn TT Pro — Plataforma de Tênis de Mesa</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080810;--bg2:#0e0e18;--surface:#121220;--surface2:#18182a;--surface3:#1e1e30;
+  --border:rgba(255,255,255,.06);--border-active:rgba(200,155,60,.28);
+  --gold:#c89b3c;--gold-light:#e8c070;--gold-dim:#8a6820;
+  --terra:#a44a2f;--terra-light:#d4775a;
+  --text:#f0ece0;--text2:#8a8678;--text3:#5a5648;
+  --success:#4ade80;--danger:#f87171;--info:#60a5fa;--purple:#a78bfa;
+  --r:14px;--r-sm:9px;
+  --shadow:0 2px 14px rgba(0,0,0,.35);--shadow-md:0 6px 28px rgba(0,0,0,.45);
+  --font:'Outfit',sans-serif;--font-serif:'Playfair Display',serif;--font-mono:'DM Mono',monospace;
+  --sidebar-w:224px;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;min-height:100vh;font-size:14px;overflow:hidden}
+
+/* VIEW SWITCH */
+.view-switch{height:48px;display:flex;align-items:center;justify-content:center;background:var(--bg);border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:200}
+.switch-wrap{display:flex;background:var(--surface);border-radius:10px;padding:3px;border:1px solid var(--border)}
+.switch-btn{padding:7px 22px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;transition:all .25s;letter-spacing:.3px;background:transparent;color:var(--text3)}
+.switch-btn.active{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--bg)}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh;padding-top:48px}
+aside{width:var(--sidebar-w);background:var(--bg);flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:48px;left:0;bottom:0;z-index:20;border-right:1px solid var(--border);overflow:hidden}
+main{flex:1;margin-left:var(--sidebar-w);overflow:auto;height:calc(100vh - 48px)}
+
+/* SIDEBAR */
+.sb-logo{padding:18px 18px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sb-logo-mark{width:36px;height:36px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:var(--bg);font-family:var(--font-serif)}
+.sb-logo h1{font-size:13px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.sb-logo span{font-size:9px;font-family:var(--font-mono);color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+nav{padding:12px 10px;flex:1;overflow-y:auto}
+.nav-sect{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--text3);padding:0 10px;margin:14px 0 6px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;margin-bottom:2px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--text3);transition:all .15s;border:none;background:none;width:100%;text-align:left;position:relative}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text2)}
+.nav-item.active{background:rgba(200,155,60,.1);color:var(--gold)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:25%;bottom:25%;width:3px;background:var(--gold);border-radius:0 2px 2px 0}
+.nav-item svg{width:15px;height:15px;flex-shrink:0}
+.nav-pill{margin-left:auto;background:rgba(200,155,60,.14);color:var(--gold);padding:1px 7px;border-radius:99px;font-size:9px;font-weight:700;font-family:var(--font-mono)}
+.sb-footer{padding:14px 16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.sb-avatar{width:32px;height:32px;border-radius:99px;flex-shrink:0;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--bg)}
+.sb-user p{font-size:12px;font-weight:600;color:var(--text)}
+.sb-user span{font-size:9px;color:var(--text3);font-family:var(--font-mono)}
+
+/* PAGES */
+.page{display:none;padding:28px 32px;animation:fadeUp .22s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.pg-hd{margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.pg-hd h2{font-family:var(--font-serif);font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.pg-hd p{font-size:13px;color:var(--text2);margin-top:3px}
+.pg-hd-r{display:flex;gap:8px;align-items:center;flex-shrink:0}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-sm);font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font);transition:all .15s;line-height:1;white-space:nowrap}
+.btn:hover{background:var(--surface2);border-color:rgba(255,255,255,.1)}
+.btn svg{width:13px;height:13px}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:var(--bg);border-color:var(--gold);font-weight:700;box-shadow:0 2px 10px rgba(200,155,60,.25)}
+.btn-gold:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 4px 16px rgba(200,155,60,.3)}
+.btn-sm{padding:5px 10px;font-size:11.5px}
+.btn-ghost{border:none;background:none;box-shadow:none;color:var(--text2)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-terra{background:linear-gradient(135deg,var(--terra),var(--terra-light));color:#fff;border-color:var(--terra);font-weight:700}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.card-hd{padding:16px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:14px;font-weight:700;color:var(--text)}
+.card-sub{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--font-mono)}
+.card-body{padding:16px 20px}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:all .2s}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-active)}
+.stat-stripe{position:absolute;top:0;left:0;right:0;height:2px}
+.stat-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:15px}
+.stat-val{font-family:var(--font-serif);font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:5px;font-weight:500}
+
+/* GRIDS */
+.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-bottom:12px}
+.dash-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* PROGRESS */
+.progress-bar{width:100%;height:6px;border-radius:4px;background:var(--surface3);overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light));transition:width .8s ease}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.table-toolbar{padding:10px 16px;background:var(--surface2);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:var(--surface2);padding:10px 16px;text-align:left;color:var(--text3);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surface2)}
+.td-handle{display:flex;align-items:center;gap:9px}
+.td-avatar{width:30px;height:30px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;flex-shrink:0;font-family:var(--font-mono)}
+
+/* TAGS / BADGES */
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.badge-dot{width:6px;height:6px;border-radius:99px}
+
+/* FORM */
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--text2);margin-bottom:5px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select,textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-sm);font-family:var(--font);font-size:13px;color:var(--text);background:var(--surface2);transition:all .15s;outline:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(200,155,60,.1)}
+select option{background:var(--surface);color:var(--text)}
+
+/* SEARCH */
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;stroke:var(--text3);fill:none;pointer-events:none}
+.search-wrap input{padding-left:29px;width:200px}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.mo.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r);width:100%;max-width:440px;box-shadow:var(--shadow-md);border:1px solid var(--border);animation:modalIn .2s ease;overflow:hidden}
+.modal-lg{max-width:580px}
+@keyframes modalIn{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-hd{padding:20px 24px 14px;border-bottom:1px solid var(--border)}
+.modal-hd h3{font-family:var(--font-serif);font-size:16px;font-weight:700;color:var(--text)}
+.modal-hd p{font-size:12px;color:var(--text2);margin-top:3px}
+.modal-body{padding:16px 24px}
+.modal-ft{padding:12px 24px;background:var(--surface2);border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:7px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--gold);color:var(--bg);padding:10px 18px;border-radius:var(--r-sm);font-size:13px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:1000;box-shadow:0 8px 24px rgba(200,155,60,.3);display:flex;align-items:center;gap:7px;transform:translateY(8px)}
+#toast.show{opacity:1;transform:translateY(0)}
+
+/* KANBAN */
+.kb-board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding-bottom:8px}
+.kb-col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;min-width:220px;max-width:250px;flex-shrink:0}
+.kb-col-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kb-col-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text2)}
+.kb-col-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--surface3);color:var(--text3);font-family:var(--font-mono)}
+.kb-col-stripe{height:2px;border-radius:99px;margin-bottom:12px}
+.kb-card{background:var(--surface);border-radius:var(--r-sm);padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow);border:1px solid var(--border);transition:all .15s;cursor:default}
+.kb-card:hover{transform:translateY(-1px);box-shadow:var(--shadow-md);border-color:var(--border-active)}
+.kb-card h4{font-size:13px;font-weight:600;margin-bottom:3px}
+.kb-card-date{font-size:10px;font-family:var(--font-mono);color:var(--text3)}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:12px 0}
+
+/* ACHIEVEMENT BADGE */
+.achiev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;align-items:center;text-align:center;transition:all .2s;cursor:default}
+.achiev-card:hover{border-color:var(--border-active);transform:translateY(-2px)}
+.achiev-card.unlocked{border-color:rgba(200,155,60,.3)}
+.achiev-icon{font-size:32px;margin-bottom:8px;filter:grayscale(0)}
+.achiev-card.locked .achiev-icon{filter:grayscale(1);opacity:.3}
+.achiev-card h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px}
+.achiev-card p{font-size:10px;color:var(--text3);line-height:1.5}
+.achiev-card.locked h4,.achiev-card.locked p{color:var(--text3)}
+
+/* LEVEL BAR */
+.level-bar{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.level-badge{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.level-info{flex:1}
+.level-info h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:2px}
+.level-info p{font-size:11px;color:var(--text3)}
+.level-xp{text-align:right;flex-shrink:0}
+.level-xp span{font-family:var(--font-mono);font-size:13px;color:var(--gold);font-weight:700}
+.level-xp small{display:block;font-size:9px;color:var(--text3);margin-top:2px}
+
+/* TRAINING CARD */
+.train-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;transition:all .2s}
+.train-card:hover{border-color:var(--border-active)}
+.train-card.done{opacity:.5}
+.train-check{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:2px}
+.train-check.checked{background:var(--gold);border-color:var(--gold)}
+.train-check.checked::after{content:'✓';color:var(--bg);font-size:12px;font-weight:700}
+.train-body{flex:1}
+.train-body h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.train-body p{font-size:11px;color:var(--text3);line-height:1.6}
+.train-meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.train-pill{font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em}
+
+/* CALENDAR MINI */
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}
+.cal-day{aspect-ratio:1;border-radius:6px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--font-mono);color:var(--text3);position:relative}
+.cal-day.has-train{background:rgba(200,155,60,.12);color:var(--gold)}
+.cal-day.today{background:var(--gold);color:var(--bg);font-weight:700}
+.cal-day.done-train::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--success)}
+
+/* VIDEO LIBRARY */
+.video-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;transition:all .2s;cursor:pointer}
+.video-card:hover{border-color:var(--border-active);transform:translateY(-2px)}
+.video-thumb{height:120px;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.video-thumb-bg{position:absolute;inset:0;opacity:.15}
+.play-btn{width:44px;height:44px;border-radius:50%;background:rgba(200,155,60,.9);display:flex;align-items:center;justify-content:center;z-index:1}
+.video-meta{padding:12px 14px}
+.video-meta h4{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.video-meta p{font-size:11px;color:var(--text3)}
+
+/* ALUNOS TABLE */
+.nivel-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700}
+
+@media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}.dash-grid-3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- VIEW SWITCH -->
+<div class="view-switch">
+  <div class="switch-wrap">
+    <button class="switch-btn active" id="sw-aluno" onclick="switchView('aluno',this)">🏓 Aluno</button>
+    <button class="switch-btn" id="sw-professor" onclick="switchView('professor',this)">👨‍🏫 Professor</button>
+    <button class="switch-btn" id="sw-admin" onclick="switchView('admin',this)">⚙️ Administrador</button>
+  </div>
+</div>
+
+<div class="app">
+  <aside id="sidebar"></aside>
+  <main id="main-content"></main>
+</div>
+
+<!-- MODALS -->
+<div class="mo" id="mo-treino">
+  <div class="modal modal-lg">
+    <div class="modal-hd"><h3 id="mt-title">Novo Treino</h3><p>Adicione um exercício à rotina</p></div>
+    <div class="modal-body">
+      <div class="field"><label>Nome do Exercício</label><input type="text" id="mt-nome" placeholder="ex: Forehand Cross Drive"></div>
+      <div class="field"><label>Descrição</label><textarea id="mt-desc" rows="3" placeholder="Descreva o exercício e como executá-lo..." style="resize:vertical;line-height:1.7"></textarea></div>
+      <div class="field-row">
+        <div class="field"><label>Objetivo</label><select id="mt-obj"><option value="forehand">🏓 Forehand</option><option value="backhand">🔄 Backhand</option><option value="footwork">👟 Footwork</option><option value="defesa">🛡️ Defesa</option><option value="saque">💥 Saque</option><option value="fisico">💪 Físico</option></select></div>
+        <div class="field"><label>Duração</label><select id="mt-dur"><option>5 min</option><option>10 min</option><option>15 min</option><option>20 min</option><option>30 min</option><option>45 min</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Nível</label><select id="mt-nivel"><option value="iniciante">🟢 Iniciante</option><option value="intermediario">🟡 Intermediário</option><option value="avancado">🔴 Avançado</option></select></div>
+        <div class="field"><label>Dia da semana</label><select id="mt-dia"><option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option></select></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeMo('mo-treino')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveTreino()">Salvar Treino</button>
+    </div>
+  </div>
+</div>
+
+<div class="mo" id="mo-aluno">
+  <div class="modal">
+    <div class="modal-hd"><h3>Novo Aluno</h3><p>Cadastre um aluno na plataforma</p></div>
+    <div class="modal-body">
+      <div class="field"><label>Nome completo</label><input type="text" id="al-nome" placeholder="Nome do aluno"></div>
+      <div class="field"><label>Email</label><input type="email" id="al-email" placeholder="email@exemplo.com"></div>
+      <div class="field-row">
+        <div class="field"><label>Nível</label><select id="al-nivel"><option value="iniciante">Iniciante</option><option value="intermediario">Intermediário</option><option value="avancado">Avançado</option></select></div>
+        <div class="field"><label>Plano</label><select id="al-plano"><option value="basico">Básico</option><option value="mensal">Mensal</option><option value="vip">VIP / Mentoria</option></select></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn" onclick="closeMo('mo-aluno')">Cancelar</button>
+      <button class="btn btn-gold" onclick="saveAluno()">Cadastrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" style="width:13px;height:13px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg><span id="toast-msg"></span></div>
+
+<script>
+/* ═══════════════════════════════
+   DATA
+═══════════════════════════════ */
+const SK = 'kelinson-v1';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+const defaultTreinos = [
+  {id:'tr1',nome:'Forehand Drive Cruzado',desc:'Golpes ritmados de forehand em diagonal, foco em posição de cotovelo e transferência de peso.',obj:'forehand',dur:'15 min',nivel:'iniciante',dia:'Segunda',feito:false},
+  {id:'tr2',nome:'Backhand Topspin',desc:'Série de backhand com efeito. Trabalha rotação de quadril e contato no topo da bola.',obj:'backhand',dur:'15 min',nivel:'intermediario',dia:'Segunda',feito:false},
+  {id:'tr3',nome:'Multiball — Footwork',desc:'Professor alimenta em diferentes posições. Foco em deslocamento lateral rápido com recuperação.',obj:'footwork',dur:'20 min',nivel:'avancado',dia:'Terça',feito:false},
+  {id:'tr4',nome:'Saque com Efeito Lateral',desc:'Treino de saque sidespin. Variações de comprimento e efeito para desorientar o adversário.',obj:'saque',dur:'10 min',nivel:'intermediario',dia:'Terça',feito:false},
+  {id:'tr5',nome:'Defesa Chop — Backhand',desc:'Defesa cortada distante da mesa com backhand. Trabalha leitura de efeito e posicionamento.',obj:'defesa',dur:'20 min',nivel:'avancado',dia:'Quarta',feito:false},
+  {id:'tr6',nome:'Condicionamento Físico',desc:'Circuito: agachamentos explosivos, escalada de montanha e pliometria lateral.',obj:'fisico',dur:'30 min',nivel:'iniciante',dia:'Quarta',feito:false},
+  {id:'tr7',nome:'Forehand Loop — Mesa Completa',desc:'Looping de forehand em toda a mesa, variando angulação. Foco em consistência do swing.',obj:'forehand',dur:'20 min',nivel:'avancado',dia:'Quinta',feito:false},
+  {id:'tr8',nome:'Combinação 3 Bolas',desc:'Sequência: forehand + backhand + footwork lateral. Ritmo progressivo com metronomo.',obj:'footwork',dur:'15 min',nivel:'intermediario',dia:'Quinta',feito:false},
+  {id:'tr9',nome:'Rallye de Regularidade',desc:'Rallye cruzado com objetivo de 50+ bolas seguidas. Desenvolve consistência técnica.',obj:'backhand',dur:'10 min',nivel:'iniciante',dia:'Sexta',feito:false},
+  {id:'tr10',nome:'Jogo Tático — Jogo Livre',desc:'Partida com objetivos táticos definidos: explorar o lado fraco, variar ritmo e saque.',obj:'defesa',dur:'30 min',nivel:'intermediario',dia:'Sexta',feito:false},
+  {id:'tr11',nome:'Backhand Flick',desc:'Recepcionar saque curto com flick de backhand. Trabalha tempo de bola e punho.',obj:'backhand',dur:'15 min',nivel:'avancado',dia:'Sábado',feito:false},
+  {id:'tr12',nome:'Treino de Retorno de Saque',desc:'Foco em leitura do efeito do saque e variações de retorno (push, flip, loop).',obj:'saque',dur:'20 min',nivel:'intermediario',dia:'Sábado',feito:false},
+];
+
+const defaultAlunos = [
+  {id:'al1',nome:'Ana Beatriz Silva',email:'ana@email.com',nivel:'avancado',plano:'vip',frequencia:92,xp:2840,conquistas:['maestro_spin','atacante','defensor'],ativo:true},
+  {id:'al2',nome:'Carlos Eduardo Mende',email:'carlos@email.com',nivel:'intermediario',plano:'mensal',frequencia:74,xp:1560,conquistas:['promissor','defensor'],ativo:true},
+  {id:'al3',nome:'Júlia Rodrigues',email:'julia@email.com',nivel:'iniciante',plano:'basico',frequencia:88,xp:620,conquistas:['promissor'],ativo:true},
+  {id:'al4',nome:'Pedro Costa Neto',email:'pedro@email.com',nivel:'intermediario',plano:'mensal',frequencia:61,xp:1120,conquistas:['promissor'],ativo:true},
+  {id:'al5',nome:'Mariana Lopes',email:'mariana@email.com',nivel:'avancado',plano:'vip',frequencia:95,xp:3200,conquistas:['maestro_spin','atacante','defensor','promissor'],ativo:true},
+  {id:'al6',nome:'Fernando Santos',email:'fernando@email.com',nivel:'iniciante',plano:'basico',frequencia:45,xp:310,conquistas:[],ativo:false},
+  {id:'al7',nome:'Beatriz Almeida',email:'beatriz@email.com',nivel:'intermediario',plano:'mensal',frequencia:80,xp:1890,conquistas:['promissor','atacante'],ativo:true},
+  {id:'al8',nome:'Lucas Ferreira',email:'lucas@email.com',nivel:'avancado',plano:'vip',frequencia:89,xp:2640,conquistas:['maestro_spin','atacante'],ativo:true},
+];
+
+const CONQUISTAS = {
+  promissor:{icon:'⭐',titulo:'Iniciante Promissor',desc:'Completou 10 treinos',xp:100},
+  defensor:{icon:'🛡️',titulo:'Defensor de Elite',desc:'30 treinos de defesa',xp:300},
+  atacante:{icon:'⚡',titulo:'Atacante Avançado',desc:'50% treinos de ataque',xp:500},
+  maestro_spin:{icon:'🌀',titulo:'Mestre do Spin',desc:'Completou módulo de efeitos',xp:800},
+};
+
+const VIDEOS = [
+  {id:'v1',titulo:'Fundamentos do Forehand Drive',cat:'fundamentos',dur:'12:30',views:1240,thumb:'#c89b3c'},
+  {id:'v2',titulo:'Topspin de Backhand Completo',cat:'fundamentos',dur:'18:45',views:980,thumb:'#a44a2f'},
+  {id:'v3',titulo:'Saque com Efeito — 5 variações',cat:'estrategia',dur:'22:10',views:2100,thumb:'#4a2fa4'},
+  {id:'v4',titulo:'Footwork Lateral Explosivo',cat:'fisico',dur:'15:00',views:760,thumb:'#2fa48a'},
+  {id:'v5',titulo:'Recepção de Saque — Leitura de Efeito',cat:'estrategia',dur:'19:20',views:1560,thumb:'#a44a8a'},
+  {id:'v6',titulo:'Multiball Intensivo — Nível Avançado',cat:'treinos',dur:'25:00',views:890,thumb:'#2f5ca4'},
+];
+
+let stored = JSON.parse(localStorage.getItem(SK)||'null');
+let treinos = stored ? stored.treinos : JSON.parse(JSON.stringify(defaultTreinos));
+let alunos = stored ? stored.alunos : JSON.parse(JSON.stringify(defaultAlunos));
+const persist = () => localStorage.setItem(SK, JSON.stringify({treinos, alunos}));
+
+let currentView = 'aluno';
+let activeTrainoId = null;
+
+/* ═══════════════════════════════
+   HELPERS
+═══════════════════════════════ */
+function openMo(id){document.getElementById(id).classList.add('open')}
+function closeMo(id){document.getElementById(id).classList.remove('open')}
+function toast(msg){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+const nivelColor = {iniciante:'rgba(74,222,128,.12)',intermediario:'rgba(251,146,60,.12)',avancado:'rgba(248,113,113,.12)'};
+const nivelTextColor = {iniciante:'#4ade80',intermediario:'#fb923c',avancado:'#f87171'};
+const nivelLabel = {iniciante:'Iniciante',intermediario:'Intermediário',avancado:'Avançado'};
+const objColor = {forehand:'rgba(200,155,60,.15)',backhand:'rgba(96,165,250,.15)',footwork:'rgba(167,139,250,.15)',defesa:'rgba(74,222,128,.15)',saque:'rgba(248,113,113,.15)',fisico:'rgba(251,146,60,.15)'};
+const objLabel = {forehand:'🏓 Forehand',backhand:'🔄 Backhand',footwork:'👟 Footwork',defesa:'🛡️ Defesa',saque:'💥 Saque',fisico:'💪 Físico'};
+
+const avatarColors = ['#c89b3c','#a44a2f','#2563eb','#7c3aed','#059669','#e11d48','#0891b2'];
+const getAvatarColor = (nome) => avatarColors[nome.charCodeAt(0) % avatarColors.length];
+const getInitials = (nome) => nome.split(' ').slice(0,2).map(n=>n[0]).join('').toUpperCase();
+
+/* ═══════════════════════════════
+   SWITCH VIEW
+═══════════════════════════════ */
+function switchView(view, btn) {
+  currentView = view;
+  document.querySelectorAll('.switch-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSidebar();
+  renderCurrentPage();
+}
+
+/* ═══════════════════════════════
+   SIDEBAR
+═══════════════════════════════ */
+function renderSidebar() {
+  const el = document.getElementById('sidebar');
+  if (currentView === 'aluno') {
+    el.innerHTML = `
+      <div class="sb-logo">
+        <div class="sb-logo-mark">K</div>
+        <div><h1>KelinsOn TT</h1><span>Plataforma Pro</span></div>
+      </div>
+      <nav>
+        <div class="nav-sect">Principal</div>
+        <button class="nav-item active" id="nav-dashboard" onclick="showPage('pg-dashboard',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" id="nav-treinos" onclick="showPage('pg-treinos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Meus Treinos
+          <span class="nav-pill">${treinos.filter(t=>!t.feito).length}</span>
+        </button>
+        <button class="nav-item" id="nav-conquistas" onclick="showPage('pg-conquistas',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+          Conquistas
+        </button>
+        <div class="nav-sect">Conteúdo</div>
+        <button class="nav-item" id="nav-videos" onclick="showPage('pg-videos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Biblioteca de Vídeos
+        </button>
+        <button class="nav-item" id="nav-cursos" onclick="showPage('pg-cursos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Cursos
+        </button>
+        <div class="nav-sect">Perfil</div>
+        <button class="nav-item" id="nav-perfil" onclick="showPage('pg-perfil',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Meu Perfil
+        </button>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-avatar">AS</div>
+        <div class="sb-user"><p>Ana Beatriz</p><span>Nível Avançado</span></div>
+      </div>`;
+  } else if (currentView === 'professor') {
+    el.innerHTML = `
+      <div class="sb-logo">
+        <div class="sb-logo-mark">K</div>
+        <div><h1>KelinsOn TT</h1><span>Área do Professor</span></div>
+      </div>
+      <nav>
+        <div class="nav-sect">Visão Geral</div>
+        <button class="nav-item active" id="nav-pf-dash" onclick="showPage('pg-pf-dash',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Painel Geral
+        </button>
+        <button class="nav-item" id="nav-pf-alunos" onclick="showPage('pg-pf-alunos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Meus Alunos
+          <span class="nav-pill">${alunos.filter(a=>a.ativo).length}</span>
+        </button>
+        <div class="nav-sect">Conteúdo</div>
+        <button class="nav-item" id="nav-pf-treinos" onclick="showPage('pg-pf-treinos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Banco de Treinos
+        </button>
+        <button class="nav-item" id="nav-pf-videos" onclick="showPage('pg-pf-videos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Vídeos
+        </button>
+        <div class="nav-sect">Sobre</div>
+        <button class="nav-item" id="nav-pf-perfil" onclick="showPage('pg-pf-perfil',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Meu Perfil
+        </button>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-avatar" style="background:linear-gradient(135deg,var(--terra),var(--terra-light))">K</div>
+        <div class="sb-user"><p>Prof. Kelinson</p><span>Treinador</span></div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="sb-logo">
+        <div class="sb-logo-mark">K</div>
+        <div><h1>KelinsOn TT</h1><span>Administrador</span></div>
+      </div>
+      <nav>
+        <div class="nav-sect">Admin</div>
+        <button class="nav-item active" id="nav-adm-dash" onclick="showPage('pg-adm-dash',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Métricas Gerais
+        </button>
+        <button class="nav-item" id="nav-adm-alunos" onclick="showPage('pg-adm-alunos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Alunos
+        </button>
+        <button class="nav-item" id="nav-adm-treinos" onclick="showPage('pg-adm-treinos',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          Gerenciar Treinos
+        </button>
+        <button class="nav-item" id="nav-adm-kanban" onclick="showPage('pg-adm-kanban',this)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="5" height="18"/><rect x="10" y="3" width="5" height="11"/><rect x="17" y="3" width="5" height="15"/></svg>
+          CRM de Alunos
+        </button>
+      </nav>
+      <div class="sb-footer">
+        <div class="sb-avatar" style="background:var(--info)">AD</div>
+        <div class="sb-user"><p>Administrador</p><span>Acesso Total</span></div>
+      </div>`;
+  }
+}
+
+function showPage(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById(pageId);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('#sidebar .nav-item').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  // re-render specific dynamic pages
+  if (pageId === 'pg-treinos') renderTreinosList();
+  if (pageId === 'pg-adm-kanban') renderKanban();
+}
+
+/* ═══════════════════════════════
+   RENDER CURRENT PAGE
+═══════════════════════════════ */
+function renderCurrentPage() {
+  const main = document.getElementById('main-content');
+  if (currentView === 'aluno') renderAlunoView(main);
+  else if (currentView === 'professor') renderProfessorView(main);
+  else renderAdminView(main);
+}
+
+/* ═══════════════════════════════
+   ALUNO VIEW
+═══════════════════════════════ */
+function renderAlunoView(main) {
+  const aluno = defaultAlunos[0];
+  const feitosHoje = treinos.filter(t=>t.feito).length;
+  const total = treinos.length;
+  const pct = Math.round(feitosHoje/total*100);
+
+  main.innerHTML = `
+    <!-- Dashboard -->
+    <div class="page active" id="pg-dashboard" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Olá, Ana Beatriz 👋</h2><p>Semana em progresso — ${feitosHoje} de ${total} treinos concluídos</p></div>
+        <div class="pg-hd-r">
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--text3)">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span>
+        </div>
+      </div>
+
+      <div class="level-bar">
+        <div class="level-badge">🌀</div>
+        <div class="level-info">
+          <h3>Mestre do Spin</h3>
+          <p>Próxima conquista: <span style="color:var(--gold)">Elite do Forehand</span> — complete mais 8 treinos de forehand</p>
+          <div class="progress-bar" style="margin-top:8px"><div class="progress-fill" style="width:72%"></div></div>
+        </div>
+        <div class="level-xp">
+          <span>2.840 XP</span>
+          <small>Nível 8</small>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--gold)"></div>
+          <div class="stat-icon" style="background:rgba(200,155,60,.12)">🏓</div>
+          <div class="stat-val">92%</div>
+          <div class="stat-lbl">Frequência semanal</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--success)"></div>
+          <div class="stat-icon" style="background:rgba(74,222,128,.1)">✅</div>
+          <div class="stat-val">${feitosHoje}</div>
+          <div class="stat-lbl">Treinos feitos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--info)"></div>
+          <div class="stat-icon" style="background:rgba(96,165,250,.1)">📅</div>
+          <div class="stat-val">${total - feitosHoje}</div>
+          <div class="stat-lbl">Pendentes essa semana</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--purple)"></div>
+          <div class="stat-icon" style="background:rgba(167,139,250,.1)">🏆</div>
+          <div class="stat-val">4</div>
+          <div class="stat-lbl">Conquistas desbloqueadas</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Próximos Treinos</div><div class="card-sub">Esta semana</div></div></div>
+          <div class="card-body" style="padding-top:12px">
+            ${treinos.slice(0,4).map(t=>`
+              <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+                <div style="width:28px;height:28px;border-radius:7px;background:${objColor[t.obj]};display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">${objLabel[t.obj].split(' ')[0]}</div>
+                <div style="flex:1">
+                  <div style="font-size:12.5px;font-weight:600;color:var(--text)">${t.nome}</div>
+                  <div style="font-size:10px;color:var(--text3);margin-top:1px">${t.dia} · ${t.dur}</div>
+                </div>
+                <span class="nivel-pill" style="background:${nivelColor[t.nivel]};color:${nivelTextColor[t.nivel]}">${nivelLabel[t.nivel]}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Calendário Semanal</div></div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              ${['S','T','Q','Q','S','S','D'].map(d=>`<div style="font-size:9px;font-weight:700;color:var(--text3);text-align:center;flex:1">${d}</div>`).join('')}
+            </div>
+            <div class="calendar-grid">
+              ${Array.from({length:28},(_, i)=>{
+                const day = i+1;
+                const hasTrain = [1,2,3,4,5,6,8,9,10,11,12,13,15,16,17,18,19,22,23].includes(day);
+                const isToday = day === 8;
+                const done = [1,2,3,4,5,6,8].includes(day);
+                return `<div class="cal-day ${hasTrain?'has-train':''} ${isToday?'today':''} ${done&&hasTrain?'done-train':''}">${day}</div>`;
+              }).join('')}
+            </div>
+            <div style="display:flex;gap:12px;margin-top:12px">
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)"><div style="width:8px;height:8px;border-radius:2px;background:rgba(200,155,60,.2)"></div>Treino</div>
+              <div style="display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text3)"><div style="width:8px;height:8px;border-radius:50%;background:var(--success)"></div>Concluído</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid-3" style="margin-top:12px">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Progresso Técnico</div></div>
+          <div class="card-body">
+            ${[['Forehand',82],['Backhand',68],['Footwork',55],['Saque',74],['Defesa',61]].map(([l,v])=>`
+              <div style="margin-bottom:10px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:11px;color:var(--text2)">${l}</span>
+                  <span style="font-size:10px;font-family:var(--font-mono);color:var(--text3)">${v}%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${v}%"></div></div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Últimas Conquistas</div></div>
+          <div class="card-body" style="padding:0">
+            ${Object.entries(CONQUISTAS).map(([k,c])=>`
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+                <div style="font-size:22px">${c.icon}</div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:600;color:var(--text)">${c.titulo}</div>
+                  <div style="font-size:10px;color:var(--text3)">${c.desc}</div>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--gold)">+${c.xp} XP</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Vídeos Recentes</div></div>
+          <div class="card-body" style="padding:0">
+            ${VIDEOS.slice(0,4).map(v=>`
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:all .15s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
+                <div style="width:36px;height:28px;border-radius:6px;background:${v.thumb}22;border:1px solid ${v.thumb}44;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0">▶</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.titulo}</div>
+                  <div style="font-size:10px;color:var(--text3)">${v.dur}</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meus Treinos -->
+    <div class="page" id="pg-treinos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Meus Treinos</h2><p>Rotina semanal personalizada</p></div>
+        <div class="pg-hd-r">
+          <select id="treino-filtro-dia" onchange="renderTreinosList()" style="width:auto;padding:7px 12px;font-size:12px">
+            <option value="">Todos os dias</option>
+            ${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'].map(d=>`<option>${d}</option>`).join('')}
+          </select>
+          <select id="treino-filtro-nivel" onchange="renderTreinosList()" style="width:auto;padding:7px 12px;font-size:12px">
+            <option value="">Todos os níveis</option>
+            <option value="iniciante">Iniciante</option>
+            <option value="intermediario">Intermediário</option>
+            <option value="avancado">Avançado</option>
+          </select>
+        </div>
+      </div>
+      <div id="treinos-list"></div>
+    </div>
+
+    <!-- Conquistas -->
+    <div class="page" id="pg-conquistas" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Conquistas</h2><p>Desbloqueie títulos evoluindo na plataforma</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">
+        ${Object.entries(CONQUISTAS).map(([k,c])=>{const unlocked=defaultAlunos[0].conquistas.includes(k);return`
+          <div class="achiev-card ${unlocked?'unlocked':'locked'}">
+            <div class="achiev-icon">${c.icon}</div>
+            <h4>${c.titulo}</h4>
+            <p>${c.desc}</p>
+            <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:${unlocked?'var(--gold)':'var(--text3)'}">+${c.xp} XP${unlocked?' · Desbloqueado':' · Bloqueado'}</div>
+            ${unlocked?`<div style="margin-top:6px;font-size:9px;background:rgba(200,155,60,.12);color:var(--gold);padding:2px 10px;border-radius:99px;font-weight:700">✓ OBTIDO</div>`:''}
+          </div>`}).join('')}
+        <div class="achiev-card locked">
+          <div class="achiev-icon" style="opacity:.2">🎯</div>
+          <h4>Elite do Forehand</h4>
+          <p>Complete 80% dos treinos de forehand</p>
+          <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:var(--text3)">+1200 XP · Bloqueado</div>
+          <div style="width:100%;margin-top:8px"><div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div><div style="font-size:9px;color:var(--text3);margin-top:3px;text-align:right">72% concluído</div></div>
+        </div>
+        <div class="achiev-card locked">
+          <div class="achiev-icon" style="opacity:.2">👑</div>
+          <h4>Campeão Regional</h4>
+          <p>Participe de 3 torneios pela plataforma</p>
+          <div style="margin-top:10px;font-family:var(--font-mono);font-size:11px;color:var(--text3)">+2000 XP · Bloqueado</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vídeos -->
+    <div class="page" id="pg-videos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Biblioteca de Vídeos</h2><p>Aulas e treinos com o professor Kelinson</p></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
+        ${['Todos','Fundamentos','Estratégia','Treinos','Físico'].map((c,i)=>`<button class="btn ${i===0?'btn-gold':'btn-sm'}" style="${i===0?'':'background:var(--surface2)'}">${c}</button>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px">
+        ${VIDEOS.map(v=>`
+          <div class="video-card">
+            <div class="video-thumb" style="background:${v.thumb}18;border-bottom:1px solid var(--border)">
+              <div style="position:absolute;inset:0;background:linear-gradient(135deg,${v.thumb}22,${v.thumb}44)"></div>
+              <div class="play-btn" style="background:${v.thumb}"><svg fill="white" viewBox="0 0 24 24" width="18" height="18"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+              <div style="position:absolute;bottom:8px;right:10px;font-size:10px;font-family:var(--font-mono);background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px;color:#fff">${v.dur}</div>
+            </div>
+            <div class="video-meta">
+              <h4>${v.titulo}</h4>
+              <p style="margin-top:4px">${v.views.toLocaleString('pt-BR')} visualizações</p>
+              <div style="margin-top:8px"><span class="tag" style="background:rgba(200,155,60,.1);color:var(--gold)">${v.cat}</span></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Cursos -->
+    <div class="page" id="pg-cursos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Cursos</h2><p>Módulos estruturados para evolução técnica</p></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+        ${[
+          {nome:'Fundamentos do Tênis de Mesa',modulos:6,aulas:24,pct:100,gratis:true,cor:'var(--gold)'},
+          {nome:'Técnica de Saque Avançada',modulos:4,aulas:16,pct:65,gratis:false,cor:'var(--terra)'},
+          {nome:'Tática e Estratégia de Jogo',modulos:5,aulas:20,pct:30,gratis:false,cor:'var(--info)'},
+          {nome:'Condicionamento para TT',modulos:3,aulas:12,pct:0,gratis:false,cor:'var(--purple)'},
+        ].map(c=>`
+          <div class="card" style="cursor:pointer" onmouseover="this.style.borderColor='var(--border-active)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="height:6px;background:${c.cor}20"><div style="height:100%;background:${c.cor};width:${c.pct}%;border-radius:3px;transition:width .8s"></div></div>
+            <div class="card-body">
+              ${c.gratis?`<span style="font-size:9px;background:rgba(74,222,128,.12);color:var(--success);padding:2px 8px;border-radius:99px;font-weight:700;font-family:var(--font-mono);margin-bottom:8px;display:inline-block">GRATUITO</span>`:''}
+              <h3 style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;margin-top:${c.gratis?4:0}px">${c.nome}</h3>
+              <p style="font-size:11px;color:var(--text3)">${c.modulos} módulos · ${c.aulas} aulas</p>
+              <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between">
+                <div style="font-size:12px;font-weight:600;color:${c.pct===100?'var(--success)':c.pct>0?'var(--gold)':'var(--text3)'}">
+                  ${c.pct===100?'✓ Concluído':c.pct>0?`${c.pct}% concluído`:'Não iniciado'}
+                </div>
+                <button class="btn btn-sm ${c.pct===100?'':'btn-gold'}">${c.pct===100?'Revisitar':'Continuar'}</button>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Perfil -->
+    <div class="page" id="pg-perfil" style="padding:28px 32px">
+      <div class="pg-hd"><h2>Meu Perfil</h2></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-hd">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="sb-avatar" style="width:52px;height:52px;font-size:18px">AS</div>
+              <div>
+                <div style="font-size:16px;font-weight:700;color:var(--text)">Ana Beatriz Silva</div>
+                <div style="font-size:11px;color:var(--text3);font-family:var(--font-mono)">ana@email.com</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            ${[['Nível','Avançado'],['Plano','Mentoria VIP'],['Membro desde','Jan 2025'],['Total de treinos','248'],['Horas de prática','186h'],['Torneios','3 participações']].map(([l,v])=>`
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+                <span style="font-size:12px;color:var(--text2)">${l}</span>
+                <span style="font-size:12px;font-weight:600;color:var(--text)">${v}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-hd"><div class="card-title">Resumo de Conquistas</div></div>
+            <div class="card-body" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              ${Object.entries(CONQUISTAS).map(([k,c])=>`
+                <div style="background:${defaultAlunos[0].conquistas.includes(k)?'rgba(200,155,60,.06)':'var(--surface2)'};border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center">
+                  <div style="font-size:26px;${defaultAlunos[0].conquistas.includes(k)?'':'filter:grayscale(1);opacity:.25'}">${c.icon}</div>
+                  <div style="font-size:10px;font-weight:600;color:var(--text);margin-top:4px">${c.titulo}</div>
+                </div>`).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">XP Acumulado</div></div>
+            <div class="card-body">
+              <div style="text-align:center;padding:12px 0">
+                <div style="font-family:var(--font-serif);font-size:42px;font-weight:800;color:var(--gold);line-height:1">2.840</div>
+                <div style="font-size:12px;color:var(--text3);margin-top:4px">pontos de experiência · Nível 8</div>
+              </div>
+              <div class="progress-bar" style="height:8px"><div class="progress-fill" style="width:72%"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px">
+                <span style="font-size:9px;color:var(--text3)">Nível 8</span>
+                <span style="font-size:9px;color:var(--text3)">Nível 9 · 3.500 XP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  renderTreinosList();
+}
+
+function renderTreinosList() {
+  const el = document.getElementById('treinos-list');
+  if (!el) return;
+  const diaFiltro = document.getElementById('treino-filtro-dia')?.value||'';
+  const nivelFiltro = document.getElementById('treino-filtro-nivel')?.value||'';
+  const dias = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const diasFiltrados = diaFiltro ? [diaFiltro] : dias;
+
+  el.innerHTML = diasFiltrados.map(dia => {
+    const tsDia = treinos.filter(t => t.dia===dia && (!nivelFiltro||t.nivel===nivelFiltro));
+    if (!tsDia.length) return '';
+    return `
+      <div style="margin-bottom:24px">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:10px;display:flex;align-items:center;gap:8px">
+          ${dia}
+          <span style="font-size:9px;font-family:var(--font-mono);background:var(--surface2);padding:1px 7px;border-radius:99px;text-transform:none;letter-spacing:0;color:var(--text3)">${tsDia.length} exercícios</span>
+        </div>
+        ${tsDia.map(t=>`
+          <div class="train-card ${t.feito?'done':''}">
+            <div class="train-check ${t.feito?'checked':''}" onclick="toggleTreino('${t.id}')"></div>
+            <div class="train-body">
+              <h4>${t.nome}</h4>
+              <p>${t.desc}</p>
+              <div class="train-meta">
+                <span class="train-pill" style="background:${objColor[t.obj]};color:${nivelTextColor[t.nivel]||'var(--text2)'}">${objLabel[t.obj]}</span>
+                <span class="train-pill" style="background:${nivelColor[t.nivel]};color:${nivelTextColor[t.nivel]}">${nivelLabel[t.nivel]}</span>
+                <span class="train-pill" style="background:var(--surface2);color:var(--text3)">⏱ ${t.dur}</span>
+              </div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+function toggleTreino(id) {
+  const t = treinos.find(x=>x.id===id);
+  if (!t) return;
+  t.feito = !t.feito;
+  persist();
+  renderTreinosList();
+  toast(t.feito ? '✅ Treino concluído!' : 'Treino desmarcado');
+}
+
+/* ═══════════════════════════════
+   PROFESSOR VIEW
+═══════════════════════════════ */
+function renderProfessorView(main) {
+  const ativos = alunos.filter(a=>a.ativo).length;
+  const mediaFreq = Math.round(alunos.reduce((s,a)=>s+a.frequencia,0)/alunos.length);
+
+  main.innerHTML = `
+    <!-- Painel -->
+    <div class="page active" id="pg-pf-dash" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Painel do Professor</h2><p>Visão geral da sua turma</p></div>
+        <div class="pg-hd-r">
+          <button class="btn btn-gold" onclick="openMo('mo-treino')">+ Novo Treino</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--gold)"></div>
+          <div class="stat-icon" style="background:rgba(200,155,60,.12)">👥</div>
+          <div class="stat-val">${ativos}</div>
+          <div class="stat-lbl">Alunos ativos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--success)"></div>
+          <div class="stat-icon" style="background:rgba(74,222,128,.1)">📈</div>
+          <div class="stat-val">${mediaFreq}%</div>
+          <div class="stat-lbl">Frequência média</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--info)"></div>
+          <div class="stat-icon" style="background:rgba(96,165,250,.1)">🏓</div>
+          <div class="stat-val">${treinos.length}</div>
+          <div class="stat-lbl">Treinos no banco</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--purple)"></div>
+          <div class="stat-icon" style="background:rgba(167,139,250,.1)">🎥</div>
+          <div class="stat-val">${VIDEOS.length}</div>
+          <div class="stat-lbl">Vídeos publicados</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Frequência dos Alunos</div></div>
+          <div class="card-body" style="padding-top:10px">
+            ${alunos.map(a=>`
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <div class="td-avatar" style="background:${getAvatarColor(a.nome)};width:28px;height:28px;flex-shrink:0;font-size:10px">${getInitials(a.nome)}</div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:12px;font-weight:600;color:${a.ativo?'var(--text)':'var(--text3)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.nome}</div>
+                  <div class="progress-bar" style="margin-top:3px"><div class="progress-fill" style="width:${a.frequencia}%;background:${a.frequencia>=80?'var(--success)':a.frequencia>=60?'var(--gold)':'var(--danger)'}"></div></div>
+                </div>
+                <span style="font-size:10px;font-family:var(--font-mono);color:var(--text3);flex-shrink:0">${a.frequencia}%</span>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:12px">
+            <div class="card-hd"><div class="card-title">Distribuição de Níveis</div></div>
+            <div class="card-body">
+              ${[['iniciante','Iniciantes','#4ade80'],['intermediario','Intermediários','#fb923c'],['avancado','Avançados','#f87171']].map(([k,l,c])=>{
+                const count = alunos.filter(a=>a.nivel===k).length;
+                const pct = Math.round(count/alunos.length*100);
+                return `<div style="margin-bottom:12px">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                    <span style="font-size:12px;color:var(--text2)">${l}</span>
+                    <span style="font-size:11px;font-family:var(--font-mono);color:var(--text3)">${count} aluno${count!==1?'s':''}</span>
+                  </div>
+                  <div class="progress-bar"><div style="height:100%;width:${pct}%;background:${c};border-radius:4px;transition:width .8s"></div></div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><div class="card-title">Top Alunos por XP</div></div>
+            <div class="card-body" style="padding:0">
+              ${[...alunos].sort((a,b)=>b.xp-a.xp).slice(0,4).map((a,i)=>`
+                <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:13px;font-weight:800;font-family:var(--font-mono);color:${i===0?'var(--gold)':i===1?'var(--text2)':'var(--text3)'};width:16px">${i+1}</span>
+                  <div class="td-avatar" style="background:${getAvatarColor(a.nome)};width:26px;height:26px;font-size:9px">${getInitials(a.nome)}</div>
+                  <div style="flex:1;font-size:12.5px;font-weight:600">${a.nome.split(' ')[0]}</div>
+                  <span style="font-size:11px;font-family:var(--font-mono);color:var(--gold)">${a.xp.toLocaleString('pt-BR')} XP</span>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meus Alunos -->
+    <div class="page" id="pg-pf-alunos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Meus Alunos</h2><p>${alunos.length} alunos cadastrados · ${ativos} ativos</p></div>
+        <div class="pg-hd-r">
+          <button class="btn btn-gold" onclick="openMo('mo-aluno')">+ Novo Aluno</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input placeholder="Buscar aluno..." style="width:200px">
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Aluno</th><th>Nível</th><th>Plano</th><th>Frequência</th><th>XP</th><th>Conquistas</th><th>Status</th></tr></thead>
+          <tbody>
+            ${alunos.map(a=>`
+              <tr>
+                <td><div class="td-handle"><div class="td-avatar" style="background:${getAvatarColor(a.nome)}">${getInitials(a.nome)}</div><div><div style="font-weight:600">${a.nome}</div><div style="font-size:10px;color:var(--text3)">${a.email}</div></div></div></td>
+                <td><span class="nivel-pill" style="background:${nivelColor[a.nivel]};color:${nivelTextColor[a.nivel]}">${nivelLabel[a.nivel]}</span></td>
+                <td style="font-size:12px;color:var(--text2)">${{basico:'Básico',mensal:'Mensal',vip:'VIP'}[a.plano]}</td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:${a.frequencia}%;background:${a.frequencia>=80?'var(--success)':a.frequencia>=60?'var(--gold)':'var(--danger)'}"></div></div>
+                    <span style="font-size:10px;font-family:var(--font-mono);color:var(--text3)">${a.frequencia}%</span>
+                  </div>
+                </td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--gold)">${a.xp.toLocaleString('pt-BR')}</td>
+                <td>
+                  <div style="display:flex;gap:4px">${a.conquistas.slice(0,3).map(k=>`<span title="${CONQUISTAS[k]?.titulo||k}">${CONQUISTAS[k]?.icon||'🏅'}</span>`).join('')}${a.conquistas.length>3?`<span style="font-size:10px;color:var(--text3)">+${a.conquistas.length-3}</span>`:''}</div>
+                </td>
+                <td>
+                  <span class="badge" style="background:${a.ativo?'rgba(74,222,128,.1)':'rgba(90,86,80,.1)'};color:${a.ativo?'var(--success)':'var(--text3)'}">
+                    <span class="badge-dot" style="background:${a.ativo?'var(--success)':'var(--text3)'}"></span>
+                    ${a.ativo?'Ativo':'Inativo'}
+                  </span>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Banco de Treinos -->
+    <div class="page" id="pg-pf-treinos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Banco de Treinos</h2><p>${treinos.length} exercícios cadastrados</p></div>
+        <div class="pg-hd-r">
+          <button class="btn btn-gold" onclick="openMo('mo-treino')">+ Novo Treino</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Exercício</th><th>Objetivo</th><th>Dia</th><th>Duração</th><th>Nível</th></tr></thead>
+          <tbody>
+            ${treinos.map(t=>`
+              <tr>
+                <td><div><div style="font-weight:600;font-size:13px">${t.nome}</div><div style="font-size:11px;color:var(--text3);margin-top:1px">${t.desc.slice(0,60)}...</div></div></td>
+                <td><span class="tag" style="background:${objColor[t.obj]};color:${nivelTextColor.intermediario}">${objLabel[t.obj]}</span></td>
+                <td style="font-size:12px;color:var(--text2)">${t.dia}</td>
+                <td style="font-size:12px;font-family:var(--font-mono);color:var(--text3)">${t.dur}</td>
+                <td><span class="nivel-pill" style="background:${nivelColor[t.nivel]};color:${nivelTextColor[t.nivel]}">${nivelLabel[t.nivel]}</span></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Vídeos -->
+    <div class="page" id="pg-pf-videos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Biblioteca de Vídeos</h2><p>${VIDEOS.length} vídeos publicados</p></div>
+        <div class="pg-hd-r"><button class="btn btn-gold">+ Subir Vídeo</button></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Vídeo</th><th>Categoria</th><th>Duração</th><th>Visualizações</th></tr></thead>
+          <tbody>
+            ${VIDEOS.map(v=>`
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px">
+                  <div style="width:40px;height:30px;border-radius:6px;background:${v.thumb}22;border:1px solid ${v.thumb}44;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:${v.thumb}">▶</div>
+                  <span style="font-weight:600;font-size:13px">${v.titulo}</span>
+                </div></td>
+                <td><span class="tag" style="background:rgba(200,155,60,.08);color:var(--gold)">${v.cat}</span></td>
+                <td style="font-family:var(--font-mono);font-size:12px;color:var(--text3)">${v.dur}</td>
+                <td style="font-size:12px;color:var(--text2)">${v.views.toLocaleString('pt-BR')}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Perfil Professor -->
+    <div class="page" id="pg-pf-perfil" style="padding:28px 32px">
+      <div class="pg-hd"><h2>Meu Perfil</h2></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div style="height:5px;background:linear-gradient(90deg,var(--gold),var(--terra))"></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+              <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--terra),var(--terra-light));display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;font-weight:800">K</div>
+              <div>
+                <h3 style="font-family:var(--font-serif);font-size:22px;font-weight:800;color:var(--text)">Prof. Kelinson</h3>
+                <p style="font-size:12px;color:var(--text3)">Treinador · Atleta · Mentor · Nordeste do Brasil</p>
+              </div>
+            </div>
+            <p style="font-size:13px;color:var(--text2);line-height:1.8;margin-bottom:16px">Treinador especializado em tênis de mesa com metodologia própria focada em evolução técnica real. Formação de mentalidade competitiva e desenvolvimento progressivo para atletas de todos os níveis. Comprometido com a excelência e com transformar cada aluno em uma versão melhor de si mesmo.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px">
+              ${['Metodologia Própria','Alto Rendimento','Técnica Avançada','Mentoria Individual','Nordeste','Competições Nacionais'].map(t=>`<span style="font-size:10px;background:rgba(200,155,60,.1);color:var(--gold);padding:3px 10px;border-radius:4px;font-weight:600">${t}</span>`).join('')}
+            </div>
+            <div class="divider"></div>
+            <h4 style="font-size:13px;font-weight:700;color:var(--gold);margin-bottom:8px">Por que treinar com Kelinson?</h4>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${['Mais de 10 anos de experiência como treinador e atleta competitivo','Metodologia própria desenvolvida para o contexto nordestino de tênis de mesa','Acompanhamento personalizado com feedback técnico em cada treino','Sistema gamificado que mantém o aluno engajado e motivado a evoluir','Resultados comprovados em competições regionais e nacionais'].map(t=>`
+                <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text2);line-height:1.6">
+                  <span style="color:var(--gold);margin-top:1px;flex-shrink:0">✓</span>${t}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div>
+          ${[['🏆 Títulos e Conquistas','Campeão Estadual de Tênis de Mesa SE (2019, 2021)\n2º lugar no Campeonato Regional NE (2020)\nMelhor Treinador Revelação — Liga Nordeste 2022'],['📊 Resultados da Turma','92% de aproveitamento técnico médio\n200+ alunos formados desde 2015\n15 atletas em competições estaduais'],['🎓 Formação','Educação Física — UFS\nEspecialização em Alto Rendimento Esportivo\nCertificação Internacional ITTF Coaching Level 2']].map(([t,c])=>`
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-hd"><div class="card-title">${t}</div></div>
+              <div class="card-body">
+                ${c.split('\n').map(l=>`<div style="font-size:12px;color:var(--text2);padding:4px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px"><span style="color:var(--gold)">›</span>${l}</div>`).join('')}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════
+   ADMIN VIEW
+═══════════════════════════════ */
+function renderAdminView(main) {
+  const totalXP = alunos.reduce((s,a)=>s+a.xp,0);
+  const ativos = alunos.filter(a=>a.ativo).length;
+
+  main.innerHTML = `
+    <!-- Métricas -->
+    <div class="page active" id="pg-adm-dash" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Métricas Gerais</h2><p>Visão completa da plataforma</p></div>
+        <div class="pg-hd-r">
+          <span style="font-size:11px;font-family:var(--font-mono);color:var(--text3);background:var(--surface2);padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border)">Abr 2026</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--gold)"></div>
+          <div class="stat-icon" style="background:rgba(200,155,60,.12)">👥</div>
+          <div class="stat-val">${alunos.length}</div>
+          <div class="stat-lbl">Total de alunos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--success)"></div>
+          <div class="stat-icon" style="background:rgba(74,222,128,.1)">✅</div>
+          <div class="stat-val">${ativos}</div>
+          <div class="stat-lbl">Alunos ativos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--purple)"></div>
+          <div class="stat-icon" style="background:rgba(167,139,250,.1)">⚡</div>
+          <div class="stat-val">${(totalXP/1000).toFixed(1)}k</div>
+          <div class="stat-lbl">XP total gerado</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background:var(--info)"></div>
+          <div class="stat-icon" style="background:rgba(96,165,250,.1)">📹</div>
+          <div class="stat-val">${VIDEOS.reduce((s,v)=>s+v.views,0).toLocaleString('pt-BR')}</div>
+          <div class="stat-lbl">Views em vídeos</div>
+        </div>
+      </div>
+
+      <div class="dash-grid-3">
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Alunos por Nível</div></div>
+          <div class="card-body">
+            ${[['iniciante','Iniciante','#4ade80'],['intermediario','Intermediário','#fb923c'],['avancado','Avançado','#f87171']].map(([k,l,c])=>{
+              const n=alunos.filter(a=>a.nivel===k).length;
+              const pct=Math.round(n/alunos.length*100);
+              return `<div style="margin-bottom:14px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+                  <span style="font-size:12px;color:var(--text2)">${l}</span>
+                  <span style="font-size:12px;font-weight:700;color:${c}">${n}</span>
+                </div>
+                <div class="progress-bar"><div style="height:100%;width:${pct}%;background:${c};border-radius:4px;transition:width .8s"></div></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Planos Ativos</div></div>
+          <div class="card-body">
+            ${[['basico','Básico','#5a5648',0],['mensal','Mensal','var(--gold)',1],['vip','VIP / Mentoria','var(--terra-light)',2]].map(([k,l,c,i])=>{
+              const n=alunos.filter(a=>a.plano===k).length;
+              return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:${c}"></div>
+                  <span style="font-size:12px;color:var(--text2)">${l}</span>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;color:${c}">${n}</span>
+              </div>`;
+            }).join('')}
+            <div style="margin-top:14px;padding:12px;background:var(--surface2);border-radius:var(--r-sm);text-align:center">
+              <div style="font-family:var(--font-serif);font-size:20px;font-weight:800;color:var(--gold)">R$ 3.840</div>
+              <div style="font-size:10px;color:var(--text3);margin-top:2px">Receita estimada/mês</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div class="card-title">Vídeos Mais Vistos</div></div>
+          <div class="card-body" style="padding:0">
+            ${[...VIDEOS].sort((a,b)=>b.views-a.views).slice(0,4).map((v,i)=>`
+              <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)">
+                <span style="font-size:13px;font-weight:800;font-family:var(--font-mono);color:${i===0?'var(--gold)':'var(--text3)'};width:16px">${i+1}</span>
+                <div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${v.titulo}</div></div>
+                <span style="font-size:10px;font-family:var(--font-mono);color:var(--text2)">${v.views.toLocaleString('pt-BR')}</span>
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alunos Admin -->
+    <div class="page" id="pg-adm-alunos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Gerenciar Alunos</h2><p>${alunos.length} alunos no sistema</p></div>
+        <div class="pg-hd-r"><button class="btn btn-gold" onclick="openMo('mo-aluno')">+ Novo Aluno</button></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aluno</th><th>Nível</th><th>Plano</th><th>Frequência</th><th>XP</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>
+            ${alunos.map(a=>`<tr>
+              <td><div class="td-handle"><div class="td-avatar" style="background:${getAvatarColor(a.nome)}">${getInitials(a.nome)}</div><div><div style="font-weight:600">${a.nome}</div><div style="font-size:10px;color:var(--text3)">${a.email}</div></div></div></td>
+              <td><span class="nivel-pill" style="background:${nivelColor[a.nivel]};color:${nivelTextColor[a.nivel]}">${nivelLabel[a.nivel]}</span></td>
+              <td style="font-size:12px;color:var(--text2)">${{basico:'Básico',mensal:'Mensal',vip:'VIP'}[a.plano]}</td>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="progress-bar" style="width:60px"><div class="progress-fill" style="width:${a.frequencia}%;background:${a.frequencia>=80?'var(--success)':a.frequencia>=60?'var(--gold)':'var(--danger)'}"></div></div><span style="font-size:10px;font-family:var(--font-mono);color:var(--text3)">${a.frequencia}%</span></div></td>
+              <td style="font-family:var(--font-mono);font-size:12px;color:var(--gold)">${a.xp.toLocaleString('pt-BR')}</td>
+              <td><span class="badge" style="background:${a.ativo?'rgba(74,222,128,.1)':'rgba(90,86,80,.1)'};color:${a.ativo?'var(--success)':'var(--text3)'}"><span class="badge-dot" style="background:${a.ativo?'var(--success)':'var(--text3)'}"></span>${a.ativo?'Ativo':'Inativo'}</span></td>
+              <td><button class="btn btn-sm btn-ghost" onclick="toggleAlunoStatus('${a.id}')">${a.ativo?'Desativar':'Ativar'}</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Gerenciar Treinos Admin -->
+    <div class="page" id="pg-adm-treinos" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>Gerenciar Treinos</h2><p>${treinos.length} exercícios no banco</p></div>
+        <div class="pg-hd-r"><button class="btn btn-gold" onclick="openMo('mo-treino')">+ Novo Treino</button></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Exercício</th><th>Objetivo</th><th>Dia</th><th>Duração</th><th>Nível</th><th>Status</th></tr></thead>
+          <tbody>
+            ${treinos.map(t=>`<tr>
+              <td><div><div style="font-weight:600;font-size:13px">${t.nome}</div><div style="font-size:11px;color:var(--text3);margin-top:1px">${t.desc.slice(0,55)}...</div></div></td>
+              <td><span class="tag" style="background:${objColor[t.obj]};color:var(--text2)">${objLabel[t.obj]}</span></td>
+              <td style="font-size:12px;color:var(--text2)">${t.dia}</td>
+              <td style="font-size:12px;font-family:var(--font-mono);color:var(--text3)">${t.dur}</td>
+              <td><span class="nivel-pill" style="background:${nivelColor[t.nivel]};color:${nivelTextColor[t.nivel]}">${nivelLabel[t.nivel]}</span></td>
+              <td><span class="badge" style="background:${t.feito?'rgba(74,222,128,.1)':'var(--surface2)'};color:${t.feito?'var(--success)':'var(--text3)'}"><span class="badge-dot" style="background:${t.feito?'var(--success)':'var(--text3)'}"></span>${t.feito?'Concluído':'Pendente'}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CRM Kanban -->
+    <div class="page" id="pg-adm-kanban" style="padding:28px 32px">
+      <div class="pg-hd">
+        <div><h2>CRM de Alunos</h2><p>Pipeline de captação e retenção</p></div>
+        <div class="pg-hd-r"><button class="btn btn-gold" onclick="openMo('mo-aluno')">+ Novo Lead</button></div>
+      </div>
+      <div id="kanban-board"></div>
+    </div>
+  `;
+  renderKanban();
+}
+
+function renderKanban() {
+  const el = document.getElementById('kanban-board');
+  if (!el) return;
+  const colunas = [
+    {id:'lead',nome:'Lead Novo',cor:'#60a5fa',leads:['Pedro Costa Neto','Camila Oliveira','Rafael Moura']},
+    {id:'contato',nome:'Primeiro Contato',cor:'#a78bfa',leads:['Carlos Eduardo Mende','Fernanda Lima']},
+    {id:'demonstracao',nome:'Demonstração',cor:'#fb923c',leads:['Júlia Rodrigues','Marcos Vieira']},
+    {id:'matricula',nome:'Matrícula',cor:'var(--gold)',leads:['Fernando Santos']},
+    {id:'ativo',nome:'Aluno Ativo',cor:'var(--success)',leads:['Ana Beatriz Silva','Mariana Lopes','Beatriz Almeida','Lucas Ferreira','Carlos Eduardo Mende']},
+  ];
+  el.innerHTML = `<div class="kb-board">
+    ${colunas.map(col=>`
+      <div class="kb-col">
+        <div class="kb-col-hd">
+          <span class="kb-col-title">${col.nome}</span>
+          <span class="kb-col-badge">${col.leads.length}</span>
+        </div>
+        <div class="kb-col-stripe" style="background:${col.cor}"></div>
+        ${col.leads.map(nome=>`
+          <div class="kb-card">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <div class="td-avatar" style="background:${getAvatarColor(nome)};width:24px;height:24px;font-size:9px">${getInitials(nome)}</div>
+              <h4>${nome.split(' ')[0]} ${nome.split(' ')[1]||''}</h4>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <span style="font-size:9px;background:var(--surface2);color:var(--text3);padding:2px 7px;border-radius:4px;font-family:var(--font-mono)">🏓 Tênis de Mesa</span>
+            </div>
+          </div>`).join('')}
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px;border:1.5px dashed var(--border)">+ Adicionar</button>
+      </div>`).join('')}
+  </div>`;
+}
+
+function toggleAlunoStatus(id) {
+  const a = alunos.find(x=>x.id===id);
+  if (!a) return;
+  a.ativo = !a.ativo;
+  persist();
+  renderAdminView(document.getElementById('main-content'));
+  const nav = document.getElementById('nav-adm-alunos');
+  if (nav) showPage('pg-adm-alunos', nav);
+  toast(a.ativo ? 'Aluno ativado!' : 'Aluno desativado');
+}
+
+/* ═══════════════════════════════
+   TREINO / ALUNO CRUD
+═══════════════════════════════ */
+function saveTreino() {
+  const nome = document.getElementById('mt-nome').value.trim();
+  if (!nome) return toast('Digite o nome do exercício');
+  treinos.push({
+    id: uid(),
+    nome,
+    desc: document.getElementById('mt-desc').value.trim() || 'Sem descrição',
+    obj: document.getElementById('mt-obj').value,
+    dur: document.getElementById('mt-dur').value,
+    nivel: document.getElementById('mt-nivel').value,
+    dia: document.getElementById('mt-dia').value,
+    feito: false
+  });
+  persist();
+  closeMo('mo-treino');
+  toast('✅ Treino adicionado!');
+  document.getElementById('mt-nome').value='';
+  document.getElementById('mt-desc').value='';
+  renderTreinosList();
+}
+
+function saveAluno() {
+  const nome = document.getElementById('al-nome').value.trim();
+  const email = document.getElementById('al-email').value.trim();
+  if (!nome || !email) return toast('Preencha nome e email');
+  alunos.push({
+    id: uid(), nome, email,
+    nivel: document.getElementById('al-nivel').value,
+    plano: document.getElementById('al-plano').value,
+    frequencia: 0, xp: 0, conquistas: [], ativo: true
+  });
+  persist();
+  closeMo('mo-aluno');
+  toast('✅ Aluno cadastrado!');
+  document.getElementById('al-nome').value='';
+  document.getElementById('al-email').value='';
+}
+
+/* INIT */
+renderSidebar();
+renderCurrentPage();
+</script>
+</body>
+</html>
