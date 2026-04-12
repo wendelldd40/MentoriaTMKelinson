@@ -547,67 +547,15 @@ select option{background:var(--surface);color:var(--text)}
 
 <script>
 /* ═══════════════════════════════════════
-   DATA MODEL
+   DATA MODEL — constantes de UI
 ═══════════════════════════════════════ */
-const SK = 'kelinson-v2';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-
 const DIAS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 
 /* ── CONTAS FIXAS (professor e admin) ── */
 const CONTAS_FIXAS = [
-  {id:'prof1', role:'professor', nome:'Prof. Kelinson', email:'kelinson@tt.com',    senha:'kelinson123'},
-  {id:'adm1',  role:'admin',    nome:'Administrador',  email:'admin@kelinson.com',  senha:'admin2026'},
-];
-
-const defaultTurmas = [
-  {id:'t1',nome:'Turma Iniciante Manhã',icon:'🌅',nivel:'iniciante',cap:8,dias:'Seg, Qua, Sex',horario:'08:00 – 09:30',alunosIds:['al3','al6'],rotinaIds:['tr1','tr6','tr9']},
-  {id:'t2',nome:'Turma Intermediária Tarde',icon:'🏓',nivel:'intermediario',cap:8,dias:'Ter, Qui',horario:'17:00 – 19:00',alunosIds:['al2','al4','al7'],rotinaIds:['tr2','tr4','tr8','tr10']},
-  {id:'t3',nome:'Turma Avançada Noite',icon:'⚡',nivel:'avancado',cap:6,dias:'Seg, Ter, Qui',horario:'19:30 – 21:30',alunosIds:['al1','al5','al8'],rotinaIds:['tr3','tr5','tr7','tr11']},
-  {id:'t4',nome:'Mentoria Individual VIP',icon:'👑',nivel:'avancado',cap:4,dias:'Sáb',horario:'09:00 – 11:00',alunosIds:['al1','al5'],rotinaIds:['tr7','tr11','tr12']},
-];
-
-// conquistas são objetos {id, icon, titulo, desc, data} atribuídos pelo professor
-const defaultAlunos = [
-  {id:'al1',nome:'Ana Beatriz Silva',email:'ana@email.com',senha:'ana123',nivel:'avancado',plano:'vip',turmaId:'t3',frequencia:92,xp:2840,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99901-2345',instagram:'@ana.tt',mao:'destro',borracha:'lisa',empunhadura:'classica',perfilJogo:'ofensivo',obs:'Aluna destaque. Melhora rápida no loop cruzado.',
-   conquistas:[{id:'c1',icon:'🌀',titulo:'Mestre do Spin',desc:'Dominou os efeitos avançados de borracha',data:'2026-02-10'},{id:'c2',icon:'⚡',titulo:'Atacante Avançada',desc:'Consistência acima de 90% nos drills ofensivos',data:'2026-03-01'},{id:'c3',icon:'🛡️',titulo:'Defesa Sólida',desc:'30 sessões de defesa sem falha técnica',data:'2026-01-20'}]},
-  {id:'al2',nome:'Carlos Eduardo Mende',email:'carlos@email.com',senha:'carlos123',nivel:'intermediario',plano:'mensal',turmaId:'t2',frequencia:74,xp:1560,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99802-3456',instagram:'@carlos.ttbr',mao:'destro',borracha:'lisa',empunhadura:'classica',perfilJogo:'allround',obs:'Bom potencial. Precisa melhorar footwork.',
-   conquistas:[{id:'c4',icon:'⭐',titulo:'Promessa do Clube',desc:'Evolução técnica consistente no primeiro trimestre',data:'2026-01-15'}]},
-  {id:'al3',nome:'Júlia Rodrigues',email:'julia@email.com',senha:'julia123',nivel:'iniciante',plano:'basico',turmaId:'t1',frequencia:88,xp:620,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99703-4567',instagram:'',mao:'canhoto',borracha:'antispin',empunhadura:'classica',perfilJogo:'defensivo',obs:'Ótima frequência. Estilo defensivo natural.',
-   conquistas:[{id:'c5',icon:'⭐',titulo:'Aluna Dedicada',desc:'88% de frequência no primeiro mês',data:'2026-02-28'}]},
-  {id:'al4',nome:'Pedro Costa Neto',email:'pedro@email.com',senha:'pedro123',nivel:'intermediario',plano:'mensal',turmaId:'t2',frequencia:61,xp:1120,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99604-5678',instagram:'@pedro.ping',mao:'destro',borracha:'pinokie',empunhadura:'caneta',perfilJogo:'kateiro',obs:'Estilo caneta com pinokie — muito particular. Trabalhar consistência.',
-   conquistas:[]},
-  {id:'al5',nome:'Mariana Lopes',email:'mariana@email.com',senha:'mariana123',nivel:'avancado',plano:'vip',turmaId:'t3',frequencia:95,xp:3200,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99505-6789',instagram:'@mari.tt',mao:'destro',borracha:'lisa',empunhadura:'classica',perfilJogo:'ofensivo',obs:'Melhor aluna da turma. Candidata a torneio regional.',
-   conquistas:[{id:'c6',icon:'🌀',titulo:'Mestre do Spin',desc:'Referência técnica nos efeitos',data:'2026-01-05'},{id:'c7',icon:'🏆',titulo:'MVP da Turma',desc:'Maior XP e frequência do semestre',data:'2026-03-15'},{id:'c8',icon:'⚡',titulo:'Atacante Elite',desc:'100% de acerto nos drills de ataque',data:'2026-02-20'},{id:'c9',icon:'⭐',titulo:'Promessa do Clube',desc:'Destaque desde o primeiro mês',data:'2025-11-01'}]},
-  {id:'al6',nome:'Fernando Santos',email:'fernando@email.com',senha:'fernando123',nivel:'iniciante',plano:'basico',turmaId:'t1',frequencia:45,xp:310,ativo:false,rotinaCustom:[],
-   telefone:'(79) 99406-7890',instagram:'',mao:'destro',borracha:'lisa',empunhadura:'classica',perfilJogo:'allround',obs:'Frequência baixa. Conversar sobre comprometimento.',
-   conquistas:[]},
-  {id:'al7',nome:'Beatriz Almeida',email:'beatriz@email.com',senha:'beatriz123',nivel:'intermediario',plano:'mensal',turmaId:'t2',frequencia:80,xp:1890,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99307-8901',instagram:'@bea.pingpong',mao:'destro',borracha:'antispin',empunhadura:'classineta',perfilJogo:'defensivo',obs:'Classineta com antispin — estilo muito peculiar. Evolução positiva.',
-   conquistas:[{id:'c10',icon:'⭐',titulo:'Estilo Próprio',desc:'Desenvolveu técnica única com classineta',data:'2026-02-10'},{id:'c11',icon:'🛡️',titulo:'Defensora Técnica',desc:'Dominou o chop de backhand',data:'2026-03-05'}]},
-  {id:'al8',nome:'Lucas Ferreira',email:'lucas@email.com',senha:'lucas123',nivel:'avancado',plano:'vip',turmaId:'t3',frequencia:89,xp:2640,ativo:true,rotinaCustom:[],
-   telefone:'(79) 99208-9012',instagram:'@lucas.tt.pro',mao:'destro',borracha:'lisa',empunhadura:'classica',perfilJogo:'ofensivo',obs:'Loop devastador. Trabalhar consistência no retorno de saque.',
-   conquistas:[{id:'c12',icon:'🌀',titulo:'Mestre do Spin',desc:'Topspin de alta rotação consistente',data:'2026-01-18'},{id:'c13',icon:'⚡',titulo:'Canhão do Forehand',desc:'Forehand loop com 95% de eficiência',data:'2026-03-10'}]},
-];
-
-const defaultTreinos = [
-  {id:'tr1',nome:'Forehand Drive Cruzado',desc:'Golpes ritmados de forehand em diagonal, foco em posição de cotovelo e transferência de peso.',obj:'forehand',dur:'15 min',nivel:'iniciante',dia:'Segunda',feito:false,scope:'banco'},
-  {id:'tr2',nome:'Backhand Topspin',desc:'Série de backhand com efeito. Trabalha rotação de quadril e contato no topo da bola.',obj:'backhand',dur:'15 min',nivel:'intermediario',dia:'Segunda',feito:false,scope:'banco'},
-  {id:'tr3',nome:'Multiball — Footwork Avançado',desc:'Professor alimenta em diferentes posições. Foco em deslocamento lateral rápido com recuperação.',obj:'footwork',dur:'20 min',nivel:'avancado',dia:'Terça',feito:false,scope:'banco'},
-  {id:'tr4',nome:'Saque com Efeito Lateral',desc:'Treino de saque sidespin. Variações de comprimento e efeito para desorientar o adversário.',obj:'saque',dur:'10 min',nivel:'intermediario',dia:'Terça',feito:false,scope:'banco'},
-  {id:'tr5',nome:'Defesa Chop — Backhand',desc:'Defesa cortada distante da mesa com backhand. Trabalha leitura de efeito e posicionamento.',obj:'defesa',dur:'20 min',nivel:'avancado',dia:'Quarta',feito:false,scope:'banco'},
-  {id:'tr6',nome:'Condicionamento Físico',desc:'Circuito: agachamentos explosivos, escalada de montanha e pliometria lateral.',obj:'fisico',dur:'30 min',nivel:'iniciante',dia:'Quarta',feito:false,scope:'banco'},
-  {id:'tr7',nome:'Forehand Loop — Mesa Completa',desc:'Looping de forehand em toda a mesa, variando angulação. Foco em consistência do swing.',obj:'forehand',dur:'20 min',nivel:'avancado',dia:'Quinta',feito:false,scope:'banco'},
-  {id:'tr8',nome:'Combinação 3 Bolas',desc:'Sequência: forehand + backhand + footwork lateral. Ritmo progressivo.',obj:'footwork',dur:'15 min',nivel:'intermediario',dia:'Quinta',feito:false,scope:'banco'},
-  {id:'tr9',nome:'Rallye de Regularidade',desc:'Rallye cruzado com objetivo de 50+ bolas seguidas. Desenvolve consistência técnica.',obj:'backhand',dur:'10 min',nivel:'iniciante',dia:'Sexta',feito:false,scope:'banco'},
-  {id:'tr10',nome:'Jogo Tático — Jogo Livre',desc:'Partida com objetivos táticos definidos: explorar o lado fraco, variar ritmo e saque.',obj:'defesa',dur:'30 min',nivel:'intermediario',dia:'Sexta',feito:false,scope:'banco'},
-  {id:'tr11',nome:'Backhand Flick',desc:'Recepcionar saque curto com flick de backhand. Trabalha tempo de bola e punho.',obj:'backhand',dur:'15 min',nivel:'avancado',dia:'Sábado',feito:false,scope:'banco'},
-  {id:'tr12',nome:'Retorno de Saque Avançado',desc:'Foco em leitura do efeito do saque e variações de retorno: push, flip, loop.',obj:'saque',dur:'20 min',nivel:'avancado',dia:'Sábado',feito:false,scope:'banco'},
+  {id:'prof1', role:'professor', nome:'Prof. Kelinson', email:'kelinson@tt.com',   senha:'kelinson123'},
+  {id:'adm1',  role:'admin',    nome:'Administrador',  email:'admin@kelinson.com', senha:'admin2026'},
 ];
 
 // Ícones disponíveis para conquistas personalizadas pelo professor
@@ -622,11 +570,134 @@ const VIDEOS = [
   {id:'v6',titulo:'Multiball Intensivo — Nível Avançado',cat:'treinos',dur:'25:00',views:890,thumb:'#2f5ca4'},
 ];
 
-let stored = JSON.parse(localStorage.getItem(SK)||'null');
-let treinos  = stored?.treinos  || JSON.parse(JSON.stringify(defaultTreinos));
-let alunos   = stored?.alunos   || JSON.parse(JSON.stringify(defaultAlunos));
-let turmas   = stored?.turmas   || JSON.parse(JSON.stringify(defaultTurmas));
-const persist = () => localStorage.setItem(SK, JSON.stringify({treinos,alunos,turmas}));
+/* ═══════════════════════════════════════
+   SUPABASE — Cliente
+═══════════════════════════════════════ */
+const SUPA_URL = 'https://xjsokioubcathzrfsxdc.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhqc29raW91YmNhdGh6cmZzeGRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4NzgxMjQsImV4cCI6MjA5MTQ1NDEyNH0.aH9DnPwd5vj5Mtd_pi_kbmsIs4dNeKsQgDDBVdgbl4Q';
+
+const supa = {
+  async get(table, query='') {
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}?${query}&order=created_at.asc`, {
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json'}
+    });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async upsert(table, data) {
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}`, {
+      method:'POST',
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=representation'},
+      body: JSON.stringify(Array.isArray(data)?data:[data])
+    });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async delete(table, id) {
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method:'DELETE',
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`}
+    });
+    if (!r.ok) throw new Error(await r.text());
+  },
+  async patch(table, id, data) {
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}?id=eq.${id}`, {
+      method:'PATCH',
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'},
+      body: JSON.stringify(data)
+    });
+    if (!r.ok) throw new Error(await r.text());
+    return r.json();
+  }
+};
+
+/* conversor: snake_case do banco → camelCase da UI */
+function dbToAluno(r) {
+  return {
+    id:r.id, nome:r.nome, email:r.email, senha:r.senha,
+    nivel:r.nivel, plano:r.plano, turmaId:r.turma_id,
+    frequencia:r.frequencia||0, xp:r.xp||0, ativo:r.ativo,
+    rotinaCustom:r.rotina_custom||[],
+    telefone:r.telefone||'', instagram:r.instagram||'',
+    mao:r.mao||'destro', borracha:r.borracha||'lisa',
+    empunhadura:r.empunhadura||'classica', perfilJogo:r.perfil_jogo||'allround',
+    obs:r.obs||'', conquistas:r.conquistas||[]
+  };
+}
+function alunoToDB(a) {
+  return {
+    id:a.id, nome:a.nome, email:a.email, senha:a.senha,
+    nivel:a.nivel, plano:a.plano, turma_id:a.turmaId||null,
+    frequencia:a.frequencia, xp:a.xp, ativo:a.ativo,
+    rotina_custom:a.rotinaCustom||[],
+    telefone:a.telefone||'', instagram:a.instagram||'',
+    mao:a.mao||'destro', borracha:a.borracha||'lisa',
+    empunhadura:a.empunhadura||'classica', perfil_jogo:a.perfilJogo||'allround',
+    obs:a.obs||'', conquistas:a.conquistas||[]
+  };
+}
+function dbToTurma(r) {
+  return {
+    id:r.id, nome:r.nome, icon:r.icon, nivel:r.nivel,
+    cap:r.cap, dias:r.dias, horario:r.horario,
+    rotinaIds:r.rotina_ids||[], alunosIds:[]
+  };
+}
+function turmaToDB(t) {
+  return {
+    id:t.id, nome:t.nome, icon:t.icon, nivel:t.nivel,
+    cap:t.cap, dias:t.dias, horario:t.horario,
+    rotina_ids:t.rotinaIds||[]
+  };
+}
+function dbToTreino(r) {
+  return {
+    id:r.id, nome:r.nome, desc:r.descricao, obj:r.objetivo,
+    dur:r.duracao, nivel:r.nivel, dia:r.dia,
+    feito:r.feito||false, scope:r.scope||'banco'
+  };
+}
+function treinoDB(t) {
+  return {
+    id:t.id, nome:t.nome, descricao:t.desc||'',
+    objetivo:t.obj, duracao:t.dur, nivel:t.nivel,
+    dia:t.dia, feito:t.feito||false, scope:t.scope||'banco'
+  };
+}
+
+let treinos = [];
+let alunos  = [];
+let turmas  = [];
+let dbLoaded = false;
+
+/* persist — salva um item específico no Supabase */
+const persist = {
+  aluno:  async a  => { try { await supa.upsert('alunos',  alunoToDB(a));  } catch(e){console.error('persist aluno',e);} },
+  turma:  async t  => { try { await supa.upsert('turmas',  turmaToDB(t));  } catch(e){console.error('persist turma',e);} },
+  treino: async tr => { try { await supa.upsert('treinos', treinoDB(tr));  } catch(e){console.error('persist treino',e);} },
+  deleteAluno:  async id => { try { await supa.delete('alunos',  id); } catch(e){console.error(e);} },
+  deleteTurma:  async id => { try { await supa.delete('turmas',  id); } catch(e){console.error(e);} },
+  deleteTreino: async id => { try { await supa.delete('treinos', id); } catch(e){console.error(e);} },
+};
+
+async function carregarDados() {
+  try {
+    const [rawTurmas, rawAlunos, rawTreinos] = await Promise.all([
+      supa.get('turmas'),
+      supa.get('alunos'),
+      supa.get('treinos'),
+    ]);
+    turmas  = rawTurmas.map(dbToTurma);
+    alunos  = rawAlunos.map(dbToAluno);
+    treinos = rawTreinos.map(dbToTreino);
+    // reconstruir alunosIds em cada turma
+    turmas.forEach(t => { t.alunosIds = alunos.filter(a=>a.turmaId===t.id).map(a=>a.id); });
+    dbLoaded = true;
+  } catch(e) {
+    console.error('Erro ao carregar dados:', e);
+    toast('⚠️ Erro ao conectar ao banco de dados');
+  }
+}
 
 // currentView, editingTreinoId, editingTurmaId, rotinaContext são declarados no bloco INIT abaixo
 
@@ -1058,7 +1129,7 @@ function toggleTreino(id) {
   const t = treinos.find(x=>x.id===id);
   if (!t) return;
   t.feito = !t.feito;
-  persist();
+  persist.treino(t);
   renderAlunoTreinos();
   toast(t.feito?'✅ Treino concluído!':'Treino desmarcado');
 }
@@ -1566,19 +1637,18 @@ function removeTreinoFromContext(treinoId) {
     const tur = turmas.find(x=>x.id===rotinaContext.id);
     if (!tur) return;
     tur.rotinaIds = tur.rotinaIds.filter(id=>id!==treinoId);
+    persist.turma(tur);
   } else {
     const aluno = alunos.find(x=>x.id===rotinaContext.id);
     if (!aluno) return;
     const turma = turmas.find(t=>t.id===aluno.turmaId);
-    // if it's from turma base, we mark it as excluded; simplification: just add to custom exclusions isn't modeled here
-    // Instead we remove from custom list if present, or just note to user
     if (turma && turma.rotinaIds.includes(treinoId)) {
       toast('Exercício da turma — edite a rotina da turma para removê-lo de todos os alunos');
       return;
     }
     aluno.rotinaCustom = aluno.rotinaCustom.filter(id=>id!==treinoId);
+    persist.aluno(aluno);
   }
-  persist();
   renderRotinaBody();
   toast('Exercício removido da rotina');
 }
@@ -1587,7 +1657,7 @@ function removeTreinoFromTurma(turmaId, treinoId) {
   const tur = turmas.find(x=>x.id===turmaId);
   if (!tur) return;
   tur.rotinaIds = tur.rotinaIds.filter(id=>id!==treinoId);
-  persist();
+  persist.turma(tur);
   renderRotinaTab(`t_${turmaId}`);
   toast('Exercício removido da rotina da turma');
 }
@@ -1683,11 +1753,9 @@ function confirmarClone() {
     const tid = document.getElementById('clone-destino-turma').value;
     const tur = turmas.find(x=>x.id===tid);
     if (!tur) return;
-    if (modo === 'substituir') {
-      tur.rotinaIds = [...rIds];
-    } else {
-      rIds.forEach(id => { if(!tur.rotinaIds.includes(id)) tur.rotinaIds.push(id); });
-    }
+    if (modo === 'substituir') { tur.rotinaIds = [...rIds]; }
+    else { rIds.forEach(id => { if(!tur.rotinaIds.includes(id)) tur.rotinaIds.push(id); }); }
+    persist.turma(tur);
     toast(`✅ Rotina clonada para ${tur.icon} ${tur.nome}`);
   } else {
     const aid = document.getElementById('clone-destino-aluno').value;
@@ -1695,17 +1763,12 @@ function confirmarClone() {
     if (!al) return;
     const turmaBase = turmas.find(t=>t.id===al.turmaId);
     const baseIds   = turmaBase ? turmaBase.rotinaIds : [];
-    // exercícios que não são da turma base do aluno vão pro custom
     const paraCustom = rIds.filter(id=>!baseIds.includes(id));
-    if (modo === 'substituir') {
-      al.rotinaCustom = paraCustom;
-    } else {
-      paraCustom.forEach(id => { if(!al.rotinaCustom.includes(id)) al.rotinaCustom.push(id); });
-    }
+    if (modo === 'substituir') { al.rotinaCustom = paraCustom; }
+    else { paraCustom.forEach(id => { if(!al.rotinaCustom.includes(id)) al.rotinaCustom.push(id); }); }
+    persist.aluno(al);
     toast(`✅ Rotina clonada para ${al.nome}`);
   }
-
-  persist();
   closeMo('mo-clone');
   renderRotinaBody();
   if (currentView === 'professor') { renderPfRotinas(); renderPfTurmas(); }
@@ -1778,7 +1841,7 @@ function populateScopeSelects(forRotina) {
   }
 }
 
-function saveTreino() {
+async function saveTreino() {
   const nome = document.getElementById('mt-nome').value.trim();
   if (!nome) { toast('Digite o nome do exercício'); return; }
   const data = {
@@ -1794,36 +1857,39 @@ function saveTreino() {
   if (treinoEditId) {
     const t = treinos.find(x=>x.id===treinoEditId);
     Object.assign(t, data);
+    await persist.treino(t);
     toast('✅ Exercício atualizado!');
   } else {
     const novo = {...data, id:uid()};
     treinos.push(novo);
+    await persist.treino(novo);
     if (scope === 'turma') {
       const tur = turmas.find(x=>x.id===turmaId);
-      if (tur && !tur.rotinaIds.includes(novo.id)) tur.rotinaIds.push(novo.id);
+      if (tur && !tur.rotinaIds.includes(novo.id)) { tur.rotinaIds.push(novo.id); persist.turma(tur); }
     } else if (scope === 'aluno') {
       const al = alunos.find(x=>x.id===alunoId);
-      if (al && !al.rotinaCustom.includes(novo.id)) al.rotinaCustom.push(novo.id);
+      if (al && !al.rotinaCustom.includes(novo.id)) { al.rotinaCustom.push(novo.id); persist.aluno(al); }
     }
     toast('✅ Exercício adicionado!');
   }
-  persist();
   closeMo('mo-treino');
   document.getElementById('mt-nome').value = '';
   document.getElementById('mt-desc').value = '';
-  // re-render relevant
   if (treinoForceRotina && rotinaContext) { openMo('mo-rotina'); renderRotinaBody(); }
   else if (currentView==='professor') renderPfRotinas();
   else if (currentView==='admin') { document.getElementById('pg-adm-treinos')?.querySelector('tbody')&&renderAdminView(document.getElementById('main-content')); }
   renderSidebar();
 }
 
-function deleteTreino(id) {
+async function deleteTreino(id) {
   if (!confirm('Excluir este exercício?')) return;
   treinos = treinos.filter(x=>x.id!==id);
-  turmas.forEach(t=>{ t.rotinaIds=t.rotinaIds.filter(rid=>rid!==id); });
-  alunos.forEach(a=>{ a.rotinaCustom=a.rotinaCustom.filter(rid=>rid!==id); });
-  persist();
+  // atualizar rotinaIds das turmas afetadas
+  const turmasAfetadas = turmas.filter(t=>t.rotinaIds.includes(id));
+  turmasAfetadas.forEach(t=>{ t.rotinaIds=t.rotinaIds.filter(rid=>rid!==id); persist.turma(t); });
+  const alunosAfetados = alunos.filter(a=>a.rotinaCustom.includes(id));
+  alunosAfetados.forEach(a=>{ a.rotinaCustom=a.rotinaCustom.filter(rid=>rid!==id); persist.aluno(a); });
+  await persist.deleteTreino(id);
   renderCurrentPage();
   renderSidebar();
   toast('Exercício excluído');
@@ -1872,7 +1938,7 @@ function populateTurmaAlunos(selectedIds) {
     </label>`).join('');
 }
 
-function saveTurma() {
+async function saveTurma() {
   const nome = document.getElementById('tur-nome').value.trim();
   if (!nome) { toast('Digite o nome da turma'); return; }
   const selectedAlunos = [...document.querySelectorAll('#tur-alunos-check input:checked')].map(cb=>cb.value);
@@ -1887,26 +1953,36 @@ function saveTurma() {
   if (turmaEditId) {
     const tur = turmas.find(x=>x.id===turmaEditId);
     Object.assign(tur, data);
-    // update alunos turmaId
-    alunos.forEach(a=>{ if(selectedAlunos.includes(a.id))a.turmaId=turmaEditId; else if(a.turmaId===turmaEditId)a.turmaId=null; });
+    await persist.turma(tur);
+    // atualizar turmaId dos alunos
+    const afetados = alunos.filter(a => selectedAlunos.includes(a.id) || a.turmaId===turmaEditId);
+    for (const a of afetados) {
+      const novo = selectedAlunos.includes(a.id) ? turmaEditId : (a.turmaId===turmaEditId ? null : a.turmaId);
+      if (a.turmaId !== novo) { a.turmaId = novo; await persist.aluno(a); }
+    }
     toast('✅ Turma atualizada!');
   } else {
     const novaId = uid();
-    turmas.push({...data, id:novaId, rotinaIds:[]});
-    selectedAlunos.forEach(aid=>{ const a=alunos.find(x=>x.id===aid); if(a)a.turmaId=novaId; });
+    const novaTurma = {...data, id:novaId, rotinaIds:[]};
+    turmas.push(novaTurma);
+    await persist.turma(novaTurma);
+    for (const aid of selectedAlunos) {
+      const a = alunos.find(x=>x.id===aid);
+      if (a) { a.turmaId = novaId; await persist.aluno(a); }
+    }
     toast('✅ Turma criada!');
   }
-  persist();
   closeMo('mo-turma');
   renderCurrentPage();
   renderSidebar();
 }
 
-function deleteTurma(id) {
+async function deleteTurma(id) {
   if (!confirm('Excluir esta turma? Os alunos ficarão sem turma.')) return;
   turmas = turmas.filter(x=>x.id!==id);
-  alunos.forEach(a=>{ if(a.turmaId===id)a.turmaId=null; });
-  persist();
+  const afetados = alunos.filter(a=>a.turmaId===id);
+  for (const a of afetados) { a.turmaId=null; await persist.aluno(a); }
+  await persist.deleteTurma(id);
   renderCurrentPage();
   renderSidebar();
   toast('Turma excluída');
@@ -1925,7 +2001,7 @@ function openNovoAluno() {
   openMo('mo-aluno');
 }
 
-function saveAluno() {
+async function saveAluno() {
   const nome  = document.getElementById('al-nome').value.trim();
   const email = document.getElementById('al-email').value.trim();
   const senha = document.getElementById('al-senha').value.trim();
@@ -1934,15 +2010,19 @@ function saveAluno() {
   if (alunos.find(a=>a.email.toLowerCase()===email.toLowerCase())) { toast('Já existe um aluno com este e-mail'); return; }
   const turmaId = document.getElementById('al-turma').value || null;
   const novoId  = uid();
-  alunos.push({
+  const novoAluno = {
     id:novoId, nome, email, senha,
     nivel:document.getElementById('al-nivel').value,
     plano:document.getElementById('al-plano').value,
     turmaId, frequencia:0, xp:0, conquistas:[], ativo:true, rotinaCustom:[],
     telefone:'', instagram:'', mao:'destro', borracha:'lisa', empunhadura:'classica', perfilJogo:'allround', obs:''
-  });
-  if (turmaId) { const tur=turmas.find(x=>x.id===turmaId); if(tur&&!tur.alunosIds.includes(novoId))tur.alunosIds.push(novoId); }
-  persist();
+  };
+  alunos.push(novoAluno);
+  await persist.aluno(novoAluno);
+  if (turmaId) {
+    const tur = turmas.find(x=>x.id===turmaId);
+    if (tur && !tur.alunosIds.includes(novoId)) tur.alunosIds.push(novoId);
+  }
   closeMo('mo-aluno');
   renderCurrentPage();
   renderSidebar();
@@ -2048,7 +2128,7 @@ function openPerfilAluno(id) {
   openMo('mo-perfil-aluno');
 }
 
-function savePerfilAluno() {
+async function savePerfilAluno() {
   const id = document.getElementById('pa-id').value;
   const a  = alunos.find(x=>x.id===id);
   if (!a) return;
@@ -2059,7 +2139,7 @@ function savePerfilAluno() {
   a.empunhadura = document.getElementById('pa-empunhadura').value;
   a.perfilJogo  = document.getElementById('pa-perfil').value;
   a.obs         = document.getElementById('pa-obs').value.trim();
-  persist();
+  await persist.aluno(a);
   closeMo('mo-perfil-aluno');
   renderCardsPerfil();
   toast('✅ Perfil atualizado!');
@@ -2078,7 +2158,6 @@ function openNovaConquista(alunoId) {
   document.getElementById('cq-titulo').value = '';
   document.getElementById('cq-desc').value   = '';
   document.getElementById('cq-icon').value   = '⭐';
-  // renderizar ícones clicáveis
   const iconsEl = document.getElementById('cq-icons');
   iconsEl.innerHTML = CONQUISTA_ICONS.map(ic=>`
     <div onclick="selectConquistaIcon('${ic}',this)" style="width:36px;height:36px;border-radius:8px;border:2px solid ${ic===conquistaIconSel?'var(--gold)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all .15s;background:${ic===conquistaIconSel?'rgba(200,155,60,.1)':'transparent'}">${ic}</div>
@@ -2097,7 +2176,7 @@ function selectConquistaIcon(icon, el) {
   el.style.background  = 'rgba(200,155,60,.1)';
 }
 
-function saveConquista() {
+async function saveConquista() {
   if (!conquistaAlunoId) return;
   const titulo = document.getElementById('cq-titulo').value.trim();
   if (!titulo) { toast('Digite o título da conquista'); return; }
@@ -2110,7 +2189,7 @@ function saveConquista() {
     desc: document.getElementById('cq-desc').value.trim() || '',
     data: new Date().toISOString().slice(0,10)
   });
-  persist();
+  await persist.aluno(a);
   closeMo('mo-conquista');
   renderCardsPerfil();
   toast(`🏆 Conquista "${titulo}" concedida!`);
@@ -2131,10 +2210,8 @@ function verConquistas(alunoId) {
         <button onclick="removeConquista('${alunoId}','${c.id}')" style="font-size:9px;color:var(--danger);background:none;border:none;cursor:pointer;margin-top:3px">remover</button>
       </div>
     </div>`).join('');
-  // usar alert visual simples com toast não funciona — injetar num modal reutilizável
   document.getElementById('pa-title').textContent = `Conquistas — ${a.nome}`;
   document.getElementById('pa-id').value = alunoId;
-  // hack: reutilizar modal de perfil como visualizador temporário de conquistas
   const body = document.querySelector('#mo-perfil-aluno .modal-body');
   body.innerHTML = `
     <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
@@ -2147,23 +2224,23 @@ function verConquistas(alunoId) {
   openMo('mo-perfil-aluno');
 }
 
-function removeConquista(alunoId, conquId) {
+async function removeConquista(alunoId, conquId) {
   const a = alunos.find(x=>x.id===alunoId);
   if (!a) return;
   a.conquistas = a.conquistas.filter(c=>c.id!==conquId);
-  persist();
+  await persist.aluno(a);
   renderCardsPerfil();
   closeMo('mo-perfil-aluno');
   toast('Conquista removida');
 }
 
-function redefinirSenha(alunoId) {
+async function redefinirSenha(alunoId) {
   const a = alunos.find(x=>x.id===alunoId);
   if (!a) return;
   const nova = prompt(`Nova senha para ${a.nome.split(' ')[0]}:`);
   if (!nova || !nova.trim()) return;
   a.senha = nova.trim();
-  persist();
+  await persist.aluno(a);
   toast(`🔑 Senha de ${a.nome.split(' ')[0]} redefinida!`);
 }
 
@@ -2292,14 +2369,50 @@ function preencherLogin(email, senha) {
 
 /* INIT */
 carregarSessao();
-// treinos / alunos / turmas já declarados acima com persist
 let currentView = 'aluno';
 let editingTreinoId = null, editingTurmaId = null, rotinaContext = null;
 
-if (sessaoAtual) {
-  iniciarSessao(sessaoAtual);
-}
 document.querySelector('.app').style.display = 'flex';
+
+// Mostrar loading enquanto carrega do Supabase
+function showLoading() {
+  document.getElementById('login-screen').style.display = 'none';
+  const app = document.querySelector('.app');
+  app.innerHTML = `
+    <div style="width:100%;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
+      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:22px;font-weight:900;color:var(--bg)">K</div>
+      <div style="display:flex;gap:6px">
+        ${[0,1,2].map(i=>`<div style="width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1.2s ease-in-out ${i*0.2}s infinite"></div>`).join('')}
+      </div>
+      <p style="font-size:12px;color:var(--text3);font-family:var(--font-mono)">Conectando ao banco de dados...</p>
+    </div>
+    <style>@keyframes pulse{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}</style>`;
+}
+
+function restoreApp() {
+  // recriar estrutura original do app
+  document.querySelector('.app').innerHTML = '<aside id="sidebar"></aside><main id="main-content"></main>';
+}
+
+async function boot() {
+  showLoading();
+  await carregarDados();
+  restoreApp();
+  if (sessaoAtual) {
+    // validar se sessão ainda é válida (aluno pode ter sido desativado)
+    if (sessaoAtual.role === 'aluno') {
+      const a = alunos.find(x=>x.id===sessaoAtual.id);
+      if (!a || !a.ativo) { sessaoAtual=null; localStorage.removeItem(SK_SESSION); }
+    }
+  }
+  if (sessaoAtual) {
+    iniciarSessao(sessaoAtual);
+  } else {
+    document.getElementById('login-screen').style.display = 'flex';
+  }
+}
+
+boot();
 </script>
 </body>
 </html>
