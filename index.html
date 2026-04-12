@@ -189,6 +189,117 @@ select option{background:var(--surface);color:var(--text)}
 .video-meta p{font-size:11px;color:var(--text3)}
 @media(max-width:1100px){.stats-row{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}.dash-grid-3{grid-template-columns:1fr 1fr}}
 
+/* ══════════════════════════════════════
+   MOBILE — breakpoint 768px
+══════════════════════════════════════ */
+@media(max-width:768px){
+  :root{--sidebar-w:0px}
+  body{overflow:hidden}
+
+  /* topbar mobile */
+  .view-switch{height:52px;justify-content:space-between;padding:0 14px}
+  .switch-wrap{gap:2px}
+  .switch-btn{padding:5px 12px;font-size:11px;letter-spacing:0}
+
+  /* layout */
+  .app{padding-top:52px}
+  main{margin-left:0;height:calc(100vh - 52px - 56px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+  /* sidebar vira drawer */
+  aside{
+    width:82vw;max-width:300px;
+    transform:translateX(-100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    top:52px;bottom:56px;
+    box-shadow:none;
+    z-index:100
+  }
+  aside.open{
+    transform:translateX(0);
+    box-shadow:4px 0 32px rgba(0,0,0,.6)
+  }
+
+  /* overlay escuro quando drawer aberto */
+  #drawer-overlay{
+    display:none;position:fixed;inset:0;top:52px;bottom:56px;
+    background:rgba(0,0,0,.55);z-index:90;
+    backdrop-filter:blur(2px)
+  }
+  #drawer-overlay.show{display:block}
+
+  /* hamburguer */
+  #mobile-menu-btn{
+    display:flex;flex-direction:column;justify-content:center;gap:4px;
+    width:36px;height:36px;background:none;border:none;cursor:pointer;padding:6px;
+    border-radius:8px;flex-shrink:0
+  }
+  #mobile-menu-btn span{
+    display:block;width:20px;height:2px;background:var(--text2);
+    border-radius:2px;transition:all .2s
+  }
+  #mobile-menu-btn.open span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  #mobile-menu-btn.open span:nth-child(2){opacity:0}
+  #mobile-menu-btn.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+  /* bottom nav */
+  #bottom-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;height:56px;
+    background:var(--bg);border-top:1px solid var(--border);
+    z-index:80;padding:0 4px
+  }
+  .bnav-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;background:none;border:none;cursor:pointer;font-family:var(--font);
+    color:var(--text3);font-size:9px;font-weight:600;letter-spacing:.3px;
+    padding:6px 2px;border-radius:8px;transition:color .15s;min-width:0
+  }
+  .bnav-btn svg{width:20px;height:20px;flex-shrink:0}
+  .bnav-btn.active{color:var(--gold)}
+  .bnav-btn.active svg{stroke:var(--gold)}
+
+  /* pages padding menor */
+  .page{padding:16px 14px 8px}
+  .pg-hd{margin-bottom:16px;flex-direction:column;gap:8px}
+  .pg-hd-r{flex-wrap:wrap}
+  .pg-hd h2{font-size:18px}
+
+  /* stats 2 colunas */
+  .stats-row{grid-template-columns:1fr 1fr;gap:8px}
+  .stat-val{font-size:20px}
+  .dash-grid,.dash-grid-3{grid-template-columns:1fr}
+
+  /* tabelas scroll horizontal */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:500px}
+
+  /* kanban scroll */
+  .kb-board{padding-bottom:12px}
+
+  /* login mobile */
+  .login-wrap{max-width:100%}
+  .login-logo{margin-bottom:1.5rem}
+  .login-logo-mark{width:60px;height:60px;font-size:26px;border-radius:16px}
+  .login-logo h1{font-size:1.3rem}
+  .login-card{padding:1.5rem}
+  .login-card input{font-size:16px;padding:13px 14px} /* 16px evita zoom no iOS */
+  .login-btn{padding:15px;font-size:16px;touch-action:manipulation}
+  #hints-box{max-height:200px;overflow-y:auto}
+  #hints-box > div > div{flex-direction:column;align-items:flex-start;gap:2px}
+
+  /* view switch */
+  #view-switch-bar .switch-btn{padding:5px 10px;font-size:10px}
+
+  /* cards grid */
+  .funnels-grid,[style*="auto-fill,minmax(320"],[style*="auto-fill, minmax(320"]{
+    grid-template-columns:1fr !important
+  }
+}
+
+/* ══ ELEMENTOS QUE SÓ EXISTEM NO MOBILE ══ */
+#mobile-menu-btn{display:none}
+#bottom-nav{display:none}
+#drawer-overlay{display:none}
+
 /* ── LOGIN SCREEN ── */
 #login-screen{
   position:fixed;inset:0;background:var(--bg);z-index:9999;
@@ -275,11 +386,21 @@ select option{background:var(--surface);color:var(--text)}
 
 <!-- VIEW SWITCH — só visível para professor/admin -->
 <div class="view-switch" id="view-switch-bar" style="display:none">
+  <button id="mobile-menu-btn" onclick="toggleDrawer()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
   <div class="switch-wrap">
     <button class="switch-btn active" onclick="switchView('professor',this)" id="sw-professor">👨‍🏫 Professor</button>
     <button class="switch-btn" onclick="switchView('admin',this)" id="sw-admin">⚙️ Administrador</button>
   </div>
+  <div style="width:36px"></div><!-- espaço espelho do hamburguer -->
 </div>
+
+<!-- Overlay escuro do drawer -->
+<div id="drawer-overlay" onclick="toggleDrawer()"></div>
+
+<!-- Bottom nav (renderizado via JS conforme view) -->
+<div id="bottom-nav"></div>
 
 <div class="app">
   <aside id="sidebar"></aside>
@@ -851,6 +972,7 @@ function showPage(pageId, btn) {
   if (pg) { pg.classList.add('active'); pg.scrollTop = 0; }
   document.querySelectorAll('#sidebar .nav-item').forEach(b=>b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (isMobile()) { closeDrawer(); updateBottomNav(pageId); }
 }
 
 /* ═══════════════════════════════════════
@@ -2245,6 +2367,119 @@ async function redefinirSenha(alunoId) {
 }
 
 /* ═══════════════════════════════════════════════
+   ██  MOBILE — drawer + bottom nav
+═══════════════════════════════════════════════ */
+const isMobile = () => window.innerWidth <= 768;
+
+function toggleDrawer() {
+  const aside   = document.getElementById('sidebar');
+  const overlay = document.getElementById('drawer-overlay');
+  const btn     = document.getElementById('mobile-menu-btn');
+  if (!aside) return;
+  const open = aside.classList.toggle('open');
+  overlay.classList.toggle('show', open);
+  btn?.classList.toggle('open', open);
+}
+
+function closeDrawer() {
+  document.getElementById('sidebar')?.classList.remove('open');
+  document.getElementById('drawer-overlay')?.classList.remove('show');
+  document.getElementById('mobile-menu-btn')?.classList.remove('open');
+}
+
+function renderBottomNav() {
+  const el = document.getElementById('bottom-nav');
+  if (!el) return;
+  if (!isMobile()) { el.innerHTML=''; return; }
+
+  const svgs = {
+    home:   `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`,
+    treinos:`<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,
+    turma:  `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    trofeu: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+    menu:   `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>`,
+    dash:   `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`,
+    alunos: `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+    play:   `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+  };
+
+  let tabs = [];
+  if (currentView === 'aluno') {
+    tabs = [
+      {id:'pg-dashboard',   icon:svgs.home,   label:'Início'},
+      {id:'pg-treinos',     icon:svgs.treinos, label:'Treinos',  cb:'renderAlunoTreinos()'},
+      {id:'pg-minha-turma', icon:svgs.turma,  label:'Turma',    cb:'renderMinhaTurma()'},
+      {id:'pg-conquistas',  icon:svgs.trofeu, label:'Conquistas'},
+      {id:'_drawer',        icon:svgs.menu,   label:'Mais'},
+    ];
+  } else if (currentView === 'professor') {
+    tabs = [
+      {id:'pg-pf-dash',    icon:svgs.dash,   label:'Painel'},
+      {id:'pg-pf-turmas',  icon:svgs.turma,  label:'Turmas',  cb:'renderPfTurmas()'},
+      {id:'pg-pf-alunos',  icon:svgs.alunos, label:'Alunos',  cb:'renderCardsPerfil()'},
+      {id:'pg-pf-rotinas', icon:svgs.treinos,label:'Treinos', cb:'renderPfRotinas()'},
+      {id:'_drawer',       icon:svgs.menu,   label:'Mais'},
+    ];
+  } else {
+    tabs = [
+      {id:'pg-adm-dash',   icon:svgs.dash,   label:'Métricas'},
+      {id:'pg-adm-turmas', icon:svgs.turma,  label:'Turmas',  cb:'renderAdmTurmas()'},
+      {id:'pg-adm-alunos', icon:svgs.alunos, label:'Alunos'},
+      {id:'pg-adm-treinos',icon:svgs.treinos,label:'Treinos'},
+      {id:'_drawer',       icon:svgs.menu,   label:'Mais'},
+    ];
+  }
+
+  el.innerHTML = tabs.map(t => {
+    const isDrawer = t.id === '_drawer';
+    const active = !isDrawer && document.getElementById(t.id)?.classList.contains('active');
+    const onclick = isDrawer
+      ? `toggleDrawer()`
+      : `showPage('${t.id}',null);${t.cb||''}closeDrawer();updateBottomNav('${t.id}')`;
+    return `<button class="bnav-btn${active?' active':''}" id="bnav-${t.id}" onclick="${onclick}">
+      ${t.icon}<span>${t.label}</span>
+    </button>`;
+  }).join('');
+}
+
+function updateBottomNav(activePageId) {
+  document.querySelectorAll('#bottom-nav .bnav-btn').forEach(b => {
+    b.classList.toggle('active', b.id === `bnav-${activePageId}`);
+  });
+}
+
+// instalar topbar mobile para aluno (que não tem view-switch)
+function instalarTopbarAluno() {
+  let bar = document.getElementById('mobile-topbar-aluno');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'mobile-topbar-aluno';
+    bar.style.cssText = 'display:none;height:52px;background:var(--bg);border-bottom:1px solid var(--border);position:fixed;top:0;left:0;right:0;z-index:200;align-items:center;justify-content:space-between;padding:0 14px;';
+    bar.innerHTML = `
+      <button id="mobile-menu-btn-aluno" onclick="toggleDrawer()" style="display:flex;flex-direction:column;gap:4px;width:36px;height:36px;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;justify-content:center" aria-label="Menu">
+        <span style="display:block;width:20px;height:2px;background:var(--text2);border-radius:2px"></span>
+        <span style="display:block;width:20px;height:2px;background:var(--text2);border-radius:2px"></span>
+        <span style="display:block;width:20px;height:2px;background:var(--text2);border-radius:2px"></span>
+      </button>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:var(--bg);font-family:var(--font-serif)">K</div>
+        <span style="font-size:14px;font-weight:700;color:var(--text)">KelinsOn TT</span>
+      </div>
+      <div style="width:36px"></div>`;
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  if (isMobile()) {
+    bar.style.display = 'flex';
+    document.querySelector('.app').style.paddingTop = '52px';
+  }
+}
+
+window.addEventListener('resize', () => {
+  renderBottomNav();
+  if (currentView === 'aluno' && isMobile()) instalarTopbarAluno();
+});
+
+/* ═══════════════════════════════════════════════
    ██  SISTEMA DE LOGIN / SESSÃO
 ═══════════════════════════════════════════════ */
 const SK_SESSION = 'kelinson-session';
@@ -2294,33 +2529,42 @@ function iniciarSessao(conta) {
 
   if (conta.role === 'aluno') {
     document.getElementById('view-switch-bar').style.display = 'none';
-    document.querySelector('.app').style.paddingTop = '0';
     currentView = 'aluno';
+    if (isMobile()) {
+      instalarTopbarAluno();
+    } else {
+      document.querySelector('.app').style.paddingTop = '0';
+    }
   } else if (conta.role === 'professor') {
     document.getElementById('view-switch-bar').style.display = 'flex';
     currentView = 'professor';
     document.querySelector('#sw-professor').classList.add('active');
     document.querySelector('#sw-admin').classList.remove('active');
+    if (isMobile()) document.getElementById('mobile-menu-btn').style.display = 'flex';
   } else if (conta.role === 'admin') {
     document.getElementById('view-switch-bar').style.display = 'flex';
     currentView = 'admin';
     document.querySelector('#sw-admin').classList.add('active');
     document.querySelector('#sw-professor').classList.remove('active');
+    if (isMobile()) document.getElementById('mobile-menu-btn').style.display = 'flex';
   }
 
   renderSidebar();
   renderCurrentPage();
+  renderBottomNav();
 }
 
 function doLogout() {
   sessaoAtual = null;
   localStorage.removeItem(SK_SESSION);
-  // limpar tela
+  closeDrawer();
   document.getElementById('main-content').innerHTML = '';
   document.getElementById('sidebar').innerHTML = '';
+  document.getElementById('bottom-nav').innerHTML = '';
   document.getElementById('view-switch-bar').style.display = 'none';
   document.querySelector('.app').style.paddingTop = '48px';
-  // limpar campos
+  const topbarAluno = document.getElementById('mobile-topbar-aluno');
+  if (topbarAluno) topbarAluno.style.display = 'none';
   document.getElementById('lg-email').value = '';
   document.getElementById('lg-senha').value = '';
   document.getElementById('lg-err').classList.remove('show');
