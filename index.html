@@ -739,6 +739,7 @@ function dbToAluno(r) {
     nivel:r.nivel, plano:r.plano, turmaId:r.turma_id,
     frequencia:r.frequencia||0, xp:r.xp||0, ativo:r.ativo,
     rotinaCustom:r.rotina_custom||[],
+    treinosFeitos:r.treinos_feitos||[],   // ← por aluno, não global
     telefone:r.telefone||'', instagram:r.instagram||'',
     mao:r.mao||'destro', borracha:r.borracha||'lisa',
     empunhadura:r.empunhadura||'classica', perfilJogo:r.perfil_jogo||'allround',
@@ -751,6 +752,7 @@ function alunoToDB(a) {
     nivel:a.nivel, plano:a.plano, turma_id:a.turmaId||null,
     frequencia:a.frequencia, xp:a.xp, ativo:a.ativo,
     rotina_custom:a.rotinaCustom||[],
+    treinos_feitos:a.treinosFeitos||[],
     telefone:a.telefone||'', instagram:a.instagram||'',
     mao:a.mao||'destro', borracha:a.borracha||'lisa',
     empunhadura:a.empunhadura||'classica', perfil_jogo:a.perfilJogo||'allround',
@@ -992,7 +994,8 @@ function renderAlunoView(main) {
   const aluno = sessaoAtual ? alunos.find(a=>a.id===sessaoAtual.id) || alunos[0] : alunos[0];
   const turma = turmas.find(t=>t.id===aluno.turmaId);
   const rIds  = getRotinaIds({type:'aluno', id:aluno.id});
-  const feitosHoje = treinos.filter(t=>rIds.includes(t.id)&&t.feito).length;
+  const feitos = aluno.treinosFeitos||[];
+  const feitosHoje = rIds.filter(id=>feitos.includes(id)).length;
 
   main.innerHTML = `
     <div class="page active" id="pg-dashboard">
@@ -1173,12 +1176,13 @@ function renderAlunoView(main) {
 function renderAlunoTreinos() {
   const el = document.getElementById('aluno-treinos-list');
   if (!el) return;
-  const aluno  = alunos[0];
+  const aluno  = sessaoAtual ? alunos.find(a=>a.id===sessaoAtual.id)||alunos[0] : alunos[0];
+  const feitos = aluno.treinosFeitos||[];
   const rIds   = getRotinaIds({type:'aluno', id:aluno.id});
   const dfDia  = document.getElementById('tf-dia')?.value||'';
   const dfObj  = document.getElementById('tf-obj')?.value||'';
   const meusTreinos = treinos.filter(t=>rIds.includes(t.id)&&(!dfDia||t.dia===dfDia)&&(!dfObj||t.obj===dfObj));
-  if (!meusTreinos.length) { el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3);font-size:13px">Nenhum exercício encontrado para os filtros selecionados.</div>'; return; }
+  if (!meusTreinos.length) { el.innerHTML='<div style="text-align:center;padding:40px;color:var(--text3);font-size:13px">Nenhum exercício encontrado.</div>'; return; }
 
   const byDia = {};
   DIAS.forEach(d=>{const ts=meusTreinos.filter(t=>t.dia===d);if(ts.length)byDia[d]=ts;});
@@ -1188,9 +1192,11 @@ function renderAlunoTreinos() {
         <span class="rotina-dia-label">${dia}</span>
         <span class="rotina-dia-count">${ts.length} exercício${ts.length!==1?'s':''}</span>
       </div>
-      ${ts.map(t=>`
-        <div class="train-card ${t.feito?'done':''}">
-          <div class="train-check ${t.feito?'checked':''}" onclick="toggleTreino('${t.id}')"></div>
+      ${ts.map(t=>{
+        const feito = feitos.includes(t.id);
+        return `
+        <div class="train-card ${feito?'done':''}">
+          <div class="train-check ${feito?'checked':''}" onclick="toggleTreino('${t.id}')"></div>
           <div class="train-body">
             <h4>${t.nome}</h4>
             <p>${t.desc}</p>
@@ -1200,14 +1206,15 @@ function renderAlunoTreinos() {
               <span class="train-pill" style="background:var(--surface2);color:var(--text3)">⏱ ${t.dur}</span>
             </div>
           </div>
-        </div>`).join('')}
+        </div>`;
+      }).join('')}
     </div>`).join('');
 }
 
 function renderMinhaTurma() {
   const el = document.getElementById('minha-turma-content');
   if (!el) return;
-  const aluno = alunos[0];
+  const aluno = sessaoAtual ? alunos.find(a=>a.id===sessaoAtual.id)||alunos[0] : alunos[0];
   const turma = turmas.find(t=>t.id===aluno.turmaId);
   if (!turma) { el.innerHTML='<div class="pg-hd"><h2>Minha Turma</h2></div><div style="text-align:center;padding:60px;color:var(--text3)">Você não está em nenhuma turma ainda.</div>'; return; }
   const colegas = alunos.filter(a=>turma.alunosIds.includes(a.id));
@@ -1248,12 +1255,22 @@ function renderMinhaTurma() {
 }
 
 function toggleTreino(id) {
-  const t = treinos.find(x=>x.id===id);
-  if (!t) return;
-  t.feito = !t.feito;
-  persist.treino(t);
+  if (!sessaoAtual || sessaoAtual.role !== 'aluno') return;
+  const aluno = alunos.find(x=>x.id===sessaoAtual.id);
+  if (!aluno) return;
+  if (!aluno.treinosFeitos) aluno.treinosFeitos = [];
+  const jaFeito = aluno.treinosFeitos.includes(id);
+  if (jaFeito) {
+    aluno.treinosFeitos = aluno.treinosFeitos.filter(x=>x!==id);
+  } else {
+    aluno.treinosFeitos.push(id);
+    // XP: +10 por treino concluído
+    aluno.xp = (aluno.xp||0) + 10;
+  }
+  persist.aluno(aluno);
   renderAlunoTreinos();
-  toast(t.feito?'✅ Treino concluído!':'Treino desmarcado');
+  renderSidebar(); // atualiza XP no footer
+  toast(jaFeito ? 'Treino desmarcado' : '✅ Treino concluído! +10 XP');
 }
 
 /* ═══════════════════════════════════════════════
@@ -2063,40 +2080,48 @@ function populateTurmaAlunos(selectedIds) {
 async function saveTurma() {
   const nome = document.getElementById('tur-nome').value.trim();
   if (!nome) { toast('Digite o nome da turma'); return; }
-  const selectedAlunos = [...document.querySelectorAll('#tur-alunos-check input:checked')].map(cb=>cb.value);
-  const data = {
-    nome, icon:document.getElementById('tur-icon').value||'🏓',
-    nivel:document.getElementById('tur-nivel').value,
-    cap:parseInt(document.getElementById('tur-cap').value)||8,
-    dias:document.getElementById('tur-dias').value,
-    horario:document.getElementById('tur-horario').value,
-    alunosIds:selectedAlunos,
-  };
-  if (turmaEditId) {
-    const tur = turmas.find(x=>x.id===turmaEditId);
-    Object.assign(tur, data);
-    await persist.turma(tur);
-    // atualizar turmaId dos alunos
-    const afetados = alunos.filter(a => selectedAlunos.includes(a.id) || a.turmaId===turmaEditId);
-    for (const a of afetados) {
-      const novo = selectedAlunos.includes(a.id) ? turmaEditId : (a.turmaId===turmaEditId ? null : a.turmaId);
-      if (a.turmaId !== novo) { a.turmaId = novo; await persist.aluno(a); }
+  const btn = document.querySelector('#mo-turma .btn-gold');
+  btnLoading(btn, true);
+  try {
+    const selectedAlunos = [...document.querySelectorAll('#tur-alunos-check input:checked')].map(cb=>cb.value);
+    const data = {
+      nome, icon:document.getElementById('tur-icon').value||'🏓',
+      nivel:document.getElementById('tur-nivel').value,
+      cap:parseInt(document.getElementById('tur-cap').value)||8,
+      dias:document.getElementById('tur-dias').value,
+      horario:document.getElementById('tur-horario').value,
+      alunosIds:selectedAlunos,
+    };
+    if (turmaEditId) {
+      const tur = turmas.find(x=>x.id===turmaEditId);
+      Object.assign(tur, data);
+      await persist.turma(tur);
+      const afetados = alunos.filter(a => selectedAlunos.includes(a.id) || a.turmaId===turmaEditId);
+      for (const a of afetados) {
+        const novo = selectedAlunos.includes(a.id) ? turmaEditId : (a.turmaId===turmaEditId ? null : a.turmaId);
+        if (a.turmaId !== novo) { a.turmaId = novo; await persist.aluno(a); }
+      }
+      toast('✅ Turma atualizada!');
+    } else {
+      const novaId = uid();
+      const novaTurma = {...data, id:novaId, rotinaIds:[]};
+      turmas.push(novaTurma);
+      await persist.turma(novaTurma);
+      for (const aid of selectedAlunos) {
+        const a = alunos.find(x=>x.id===aid);
+        if (a) { a.turmaId = novaId; await persist.aluno(a); }
+      }
+      toast('✅ Turma criada!');
     }
-    toast('✅ Turma atualizada!');
-  } else {
-    const novaId = uid();
-    const novaTurma = {...data, id:novaId, rotinaIds:[]};
-    turmas.push(novaTurma);
-    await persist.turma(novaTurma);
-    for (const aid of selectedAlunos) {
-      const a = alunos.find(x=>x.id===aid);
-      if (a) { a.turmaId = novaId; await persist.aluno(a); }
-    }
-    toast('✅ Turma criada!');
+    closeMo('mo-turma');
+    renderCurrentPage();
+    renderSidebar();
+  } catch(e) {
+    toast('⚠️ Erro ao salvar turma');
+    console.error(e);
+  } finally {
+    btnLoading(btn, false, 'Salvar Turma');
   }
-  closeMo('mo-turma');
-  renderCurrentPage();
-  renderSidebar();
 }
 
 async function deleteTurma(id) {
@@ -2132,12 +2157,15 @@ async function saveAluno() {
   if (alunos.find(a=>a.email.toLowerCase()===email.toLowerCase())) { toast('Já existe um aluno com este e-mail'); return; }
   const turmaId = document.getElementById('al-turma').value || null;
   const novoId  = uid();
+  const senhaHash = await hashSenha(senha);
   const novoAluno = {
-    id:novoId, nome, email, senha,
+    id:novoId, nome, email, senha:senhaHash,
     nivel:document.getElementById('al-nivel').value,
     plano:document.getElementById('al-plano').value,
-    turmaId, frequencia:0, xp:0, conquistas:[], ativo:true, rotinaCustom:[],
-    telefone:'', instagram:'', mao:'destro', borracha:'lisa', empunhadura:'classica', perfilJogo:'allround', obs:''
+    turmaId, frequencia:0, xp:0, conquistas:[], ativo:true,
+    rotinaCustom:[], treinosFeitos:[],
+    telefone:'', instagram:'', mao:'destro', borracha:'lisa',
+    empunhadura:'classica', perfilJogo:'allround', obs:''
   };
   alunos.push(novoAluno);
   await persist.aluno(novoAluno);
@@ -2148,7 +2176,7 @@ async function saveAluno() {
   closeMo('mo-aluno');
   renderCurrentPage();
   renderSidebar();
-  toast(`✅ Aluno cadastrado! Senha: ${senha}`);
+  toast(`✅ Aluno cadastrado! Anote a senha: ${senha}`);
 }
 
 /* ═══════════════════════════════════════════════
@@ -2361,9 +2389,24 @@ async function redefinirSenha(alunoId) {
   if (!a) return;
   const nova = prompt(`Nova senha para ${a.nome.split(' ')[0]}:`);
   if (!nova || !nova.trim()) return;
-  a.senha = nova.trim();
+  a.senha = await hashSenha(nova.trim());
   await persist.aluno(a);
   toast(`🔑 Senha de ${a.nome.split(' ')[0]} redefinida!`);
+}
+
+/* ═══ HELPER — loading em botões ═══ */
+function btnLoading(btn, loading, textoOriginal) {
+  if (!btn) return;
+  if (loading) {
+    btn.disabled = true;
+    btn.dataset.orig = btn.textContent;
+    btn.textContent = 'Salvando...';
+    btn.style.opacity = '.7';
+  } else {
+    btn.disabled = false;
+    btn.textContent = textoOriginal || btn.dataset.orig || btn.textContent;
+    btn.style.opacity = '';
+  }
 }
 
 /* ═══════════════════════════════════════════════
@@ -2495,32 +2538,52 @@ function salvarSessao(conta) {
   localStorage.setItem(SK_SESSION, JSON.stringify(conta));
 }
 
-function doLogin() {
+/* ═══ HASH DE SENHA (Web Crypto API — SHA-256) ═══ */
+async function hashSenha(senha) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(senha));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function doLogin() {
   const email  = document.getElementById('lg-email').value.trim().toLowerCase();
   const senha  = document.getElementById('lg-senha').value;
   const errEl  = document.getElementById('lg-err');
+  const btn    = document.querySelector('.login-btn');
   errEl.classList.remove('show');
+  btn.textContent = 'Verificando...';
+  btn.disabled = true;
 
-  // verificar contas fixas (professor / admin)
-  const contaFixa = CONTAS_FIXAS.find(c => c.email.toLowerCase() === email && c.senha === senha);
-  if (contaFixa) { iniciarSessao(contaFixa); return; }
+  try {
+    const h = await hashSenha(senha);
 
-  // verificar alunos
-  const aluno = alunos.find(a => a.email.toLowerCase() === email && a.senha === senha);
-  if (aluno) {
-    if (!aluno.ativo) {
-      errEl.textContent = 'Conta inativa. Entre em contato com o professor.';
-      errEl.classList.add('show');
+    // contas fixas (professor / admin) — compara com hash dos defaults
+    for (const c of CONTAS_FIXAS) {
+      const ch = await hashSenha(c.senha);
+      if (c.email.toLowerCase() === email && ch === h) {
+        iniciarSessao(c); return;
+      }
+    }
+
+    // alunos
+    const aluno = alunos.find(a => a.email.toLowerCase() === email && a.senha === h);
+    if (aluno) {
+      if (!aluno.ativo) {
+        errEl.textContent = 'Conta inativa. Entre em contato com o professor.';
+        errEl.classList.add('show');
+        return;
+      }
+      iniciarSessao({id: aluno.id, role: 'aluno', nome: aluno.nome, email: aluno.email});
       return;
     }
-    iniciarSessao({id: aluno.id, role: 'aluno', nome: aluno.nome, email: aluno.email});
-    return;
-  }
 
-  errEl.textContent = 'E-mail ou senha incorretos. Tente novamente.';
-  errEl.classList.add('show');
-  document.getElementById('lg-senha').value = '';
-  document.getElementById('lg-senha').focus();
+    errEl.textContent = 'E-mail ou senha incorretos. Tente novamente.';
+    errEl.classList.add('show');
+    document.getElementById('lg-senha').value = '';
+    document.getElementById('lg-senha').focus();
+  } finally {
+    btn.textContent = 'Entrar na plataforma';
+    btn.disabled = false;
+  }
 }
 
 function iniciarSessao(conta) {
@@ -2614,28 +2677,42 @@ function preencherLogin(email, senha) {
 /* INIT */
 carregarSessao();
 let currentView = 'aluno';
-let editingTreinoId = null, editingTurmaId = null, rotinaContext = null;
+let editingTreinoId = null, rotinaContext = null;
+// turmaEditId declarado junto com openEditTurma/saveTurma abaixo
 
 document.querySelector('.app').style.display = 'flex';
 
 // Mostrar loading enquanto carrega do Supabase
 function showLoading() {
+  // Esconder login sem destruir o elemento
   document.getElementById('login-screen').style.display = 'none';
+  // Inserir loading diretamente no main da app, não sobrescrever o app inteiro
   const app = document.querySelector('.app');
-  app.innerHTML = `
-    <div style="width:100%;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px">
-      <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:22px;font-weight:900;color:var(--bg)">K</div>
-      <div style="display:flex;gap:6px">
-        ${[0,1,2].map(i=>`<div style="width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1.2s ease-in-out ${i*0.2}s infinite"></div>`).join('')}
-      </div>
-      <p style="font-size:12px;color:var(--text3);font-family:var(--font-mono)">Conectando ao banco de dados...</p>
+  let loadEl = document.getElementById('loading-overlay');
+  if (!loadEl) {
+    loadEl = document.createElement('div');
+    loadEl.id = 'loading-overlay';
+    loadEl.style.cssText = 'position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px';
+    document.body.appendChild(loadEl);
+  }
+  loadEl.innerHTML = `
+    <div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-family:var(--font-serif);font-size:22px;font-weight:900;color:var(--bg)">K</div>
+    <div style="display:flex;gap:6px">
+      ${[0,1,2].map(i=>`<div style="width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1.2s ease-in-out ${i*0.2}s infinite"></div>`).join('')}
     </div>
+    <p style="font-size:12px;color:var(--text3);font-family:var(--font-mono)">Conectando ao banco de dados...</p>
     <style>@keyframes pulse{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}</style>`;
+  loadEl.style.display = 'flex';
 }
 
 function restoreApp() {
-  // recriar estrutura original do app
-  document.querySelector('.app').innerHTML = '<aside id="sidebar"></aside><main id="main-content"></main>';
+  // Remover loading overlay
+  const loadEl = document.getElementById('loading-overlay');
+  if (loadEl) loadEl.remove();
+  // Garantir que aside e main existem
+  if (!document.getElementById('sidebar')) {
+    document.querySelector('.app').innerHTML = '<aside id="sidebar"></aside><main id="main-content"></main>';
+  }
 }
 
 async function boot() {
